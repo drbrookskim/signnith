@@ -8938,6 +8938,11 @@ function _getSuiteLaunchContext(explicitTicker) {
     const saved = JSON.parse(sessionStorage.getItem('last_signal') || 'null');
     if (saved && (!ticker || saved.ticker === ticker)) signal = saved;
   } catch (e) {}
+  const u = typeof _sbSession !== 'undefined' ? _sbSession?.user : null;
+  const user = u ? {
+    name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || '',
+    avatar: u.user_metadata?.avatar_url || u.user_metadata?.picture || ''
+  } : null;
   return {
     ticker,
     name: lastName,
@@ -8945,7 +8950,8 @@ function _getSuiteLaunchContext(explicitTicker) {
     style,
     theme: getResolvedTheme(),
     from: 'signnith',
-    signal
+    signal,
+    user
   };
 }
 

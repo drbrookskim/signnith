@@ -99,10 +99,16 @@
     if (signal.period) params.set('sig_period', String(signal.period));
   }
 
+  function attachUserParams(params, user) {
+    if (!user || typeof user !== 'object') return;
+    if (user.name)   params.set('u_name', String(user.name));
+    if (user.avatar) params.set('u_avatar', String(user.avatar));
+  }
+
   /**
    * Build a handoff URL for any app in the suite.
    * @param {string} appId
-   * @param {object} ctx { ticker, name, theme, from, signal }
+   * @param {object} ctx { ticker, name, theme, from, signal, user }
    */
   function buildAppUrl(appId, ctx) {
     var cfg = APPS[appId];
@@ -124,10 +130,12 @@
         params.set(cfg.tickerParam, name);
       }
       attachSignalParams(params, c.signal);
+      attachUserParams(params, c.user);
       return cfg.baseUrl + '?' + params.toString();
     }
 
     if (!ticker) {
+      attachUserParams(params, c.user);
       return cfg.baseUrl + '?' + params.toString();
     }
 
@@ -139,6 +147,7 @@
       params.set('name', name);
     }
     attachSignalParams(params, c.signal);
+    attachUserParams(params, c.user);
 
     var targetPath = cfg.path ? cfg.baseUrl + cfg.path : cfg.baseUrl;
     return targetPath + '?' + params.toString();
@@ -161,6 +170,7 @@
       qs.get('signal_id') || qs.get('sig_action') || confRaw !== null || scoreRaw !== null
     );
     var hasFeedback = Boolean(fbScoreRaw !== null || qs.get('fb_summary'));
+    var uName = qs.get('u_name') || '';
 
     return {
       ticker: ticker,
@@ -170,6 +180,7 @@
       style: qs.get('style') || qs.get('sig_style') || '',
       period: qs.get('period') || qs.get('sig_period') || '',
       from: qs.get('from') || '',
+      user: uName ? { name: uName, avatar: qs.get('u_avatar') || '' } : null,
       signal: hasSignal ? {
         signalId: qs.get('signal_id') || '',
         action: qs.get('sig_action') || '',

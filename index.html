@@ -27,7 +27,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="shared/suite-bridge.js?v=20261128b"></script>
+<script src="shared/suite-bridge.js?v=20261128c"></script>
 <script src="shared/signnith-core.js"></script>
 <style>
   /* ── 다크 모드 (Kinetics Graphite × Warm Bone) ── */
@@ -8975,7 +8975,7 @@ function openReport(explicitTicker) {
 function _launchSuiteApp(appId) {
   const ctx = _getSuiteLaunchContext();
   if (window.SignnithSuite) {
-    SignnithSuite.openApp(appId, ctx);
+    SignnithSuite.openApp(appId, ctx, '_self');
   }
 }
 

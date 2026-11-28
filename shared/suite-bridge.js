@@ -218,7 +218,11 @@
   function openApp(appId, ctx, target) {
     var url = buildAppUrl(appId, ctx);
     if (typeof window !== 'undefined') {
-      window.open(url, target || '_blank');
+      if (target === '_self') {
+        window.location.href = url;
+      } else {
+        window.open(url, target || '_blank');
+      }
     }
     return url;
   }

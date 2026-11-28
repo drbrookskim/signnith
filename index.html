@@ -4813,7 +4813,7 @@ async function runAnalysis(forceRefresh = false) {
     if (inputEl) inputEl.value = '';
     try {
       sessionStorage.setItem('last_ticker', ticker);
-      const _nfName = resolveTickerName(ticker) || cached.companyName || ticker;
+      const _nfName = _cleanSuiteCompanyName(cached.companyName, ticker);
       sessionStorage.setItem('last_name', _nfName);
       sessionStorage.setItem('last_period', period);
       sessionStorage.setItem('last_style', style);
@@ -5031,7 +5031,7 @@ async function runAnalysis(forceRefresh = false) {
     try {
       sessionStorage.setItem('last_ticker',  ticker);
       const nfBtn = document.getElementById('newsfinder-btn');
-      const _nfName = resolveTickerName(ticker) || fundInfo.companyName || quote?.longName || quote?.shortName || ticker;
+      const _nfName = _cleanSuiteCompanyName(fundInfo.companyName || quote?.longName || quote?.shortName, ticker);
       sessionStorage.setItem('last_name', _nfName);
       if (nfBtn) nfBtn.innerHTML = `${skIcon('news', 13)}<span class="btn-label"> ${escapeHtml(_nfName)} 뉴스 확인!</span>`;
       sessionStorage.setItem('last_period',  document.getElementById('period-select').value);
@@ -8925,6 +8925,16 @@ function _requireLoginForExternal(fn) {
   openAuthModal();
 }
 
+function _cleanSuiteCompanyName(rawName, ticker) {
+  const dictName = ticker && typeof resolveTickerName === 'function' ? resolveTickerName(ticker) : '';
+  let s = String(dictName || rawName || '').trim();
+  if (!s) return ticker || '';
+  s = s.replace(/\s*\([A-Z0-9.\-]+\)\s*$/i, '');
+  s = s.replace(/^\s*(?:\(주\)|㈜|주식회사)\s*/g, '').replace(/\s*(?:\(주\)|㈜|주식회사)\s*$/g, '');
+  s = s.replace(/(?:,\s*|\s+)(?:Inc\.?|Corp\.?|Corporation|Co\.?,?\s*Ltd\.?|Ltd\.?|LLC|L\.P\.|LP|PLC|N\.V\.|S\.A\.|AG|SE)\s*\.?$/gi, '');
+  return s.trim() || ticker || '';
+}
+
 function _getSuiteLaunchContext(explicitTicker) {
   const raw = document.getElementById('ticker-input')?.value.trim() || '';
   const period = document.getElementById('period-select')?.value || sessionStorage.getItem('last_period') || '6mo';
@@ -8945,7 +8955,7 @@ function _getSuiteLaunchContext(explicitTicker) {
   } : null;
   return {
     ticker,
-    name: lastName,
+    name: _cleanSuiteCompanyName(lastName, ticker),
     period,
     style,
     theme: getResolvedTheme(),

@@ -17,7 +17,7 @@
     signnith: {
       id: 'signnith',
       label: 'Signnith',
-      baseUrl: 'https://drbrookskim.github.io/signnith/',
+      baseUrl: 'https://signnith.pages.dev/',
       path: '',
       tickerParam: 'ticker',
       stripKrSuffix: false,
@@ -27,7 +27,7 @@
     newsfinder: {
       id: 'newsfinder',
       label: 'News Finder',
-      baseUrl: 'https://drbrookskim.github.io/newsfinder/',
+      baseUrl: 'https://signnith.pages.dev/newsfinder/',
       path: '',
       tickerParam: 'ticker',
       stripKrSuffix: false,
@@ -37,7 +37,7 @@
     equisense: {
       id: 'equisense',
       label: 'EquiSense',
-      baseUrl: 'https://drbrookskim.github.io/equisense/',
+      baseUrl: 'https://signnith.pages.dev/equisense/',
       path: 'companies/_/analysis',
       tickerParam: 'ticker',
       stripKrSuffix: true,
@@ -47,7 +47,7 @@
     buythedip: {
       id: 'buythedip',
       label: 'BuyTheDip',
-      baseUrl: 'https://drbrookskim.github.io/buythedip/',
+      baseUrl: 'https://signnith.pages.dev/buythedip/',
       path: '',
       tickerParam: 'ticker',
       stripKrSuffix: false,
@@ -57,7 +57,7 @@
     chartdeepdive: {
       id: 'chartdeepdive',
       label: 'ChartDeepDive',
-      baseUrl: 'https://chartdeepdive.vercel.app/',
+      baseUrl: 'https://signnith.pages.dev/chartdeepdive/',
       path: 'chart',
       tickerParam: 'symbol',
       stripKrSuffix: false,

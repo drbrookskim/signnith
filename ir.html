@@ -310,12 +310,18 @@
     font-weight: 600;
     color: var(--text2);
     text-decoration: none;
-    padding: 5px 11px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 999px;
     border: 1px solid var(--border2);
     background: var(--card2);
+    transition: border-color .15s, color .15s, transform .12s;
   }
-  .ir-open-link:hover { opacity: 0.85; }
+  .ir-open-link:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
   .ir-metrics {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -613,7 +619,7 @@
     <article class="ir-section" id="sec-signnith">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>1. Signnith · 7-Layer 퀀트 / IPP / WACC</span></div>
-        <a id="link-signnith" class="ir-open-link" href="explore.html">상세 열기 →</a>
+        <a id="link-signnith" class="ir-open-link" href="explore.html" title="Signnith 상세 열기" aria-label="Signnith 상세 열기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5"/><path d="M6 5h5v5"/></svg></a>
       </div>
       <div id="body-signnith" class="ir-loading">7-Layer 퀀트 엔진 계산 중…</div>
     </article>
@@ -622,7 +628,7 @@
     <article class="ir-section" id="sec-equisense">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>2. EquiSense · 기업 재무 &amp; 밸류에이션</span></div>
-        <a id="link-equisense" class="ir-open-link" href="/equisense/">상세 열기 →</a>
+        <a id="link-equisense" class="ir-open-link" href="/equisense/" title="EquiSense 상세 열기" aria-label="EquiSense 상세 열기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5"/><path d="M6 5h5v5"/></svg></a>
       </div>
       <div id="body-equisense" class="ir-loading">재무·밸류에이션 지표 수집 중…</div>
     </article>
@@ -631,7 +637,7 @@
     <article class="ir-section" id="sec-chartdeepdive">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>3. ChartDeepDive · 차트 패턴 &amp; 추세</span></div>
-        <a id="link-chartdeepdive" class="ir-open-link" href="/chartdeepdive/">상세 열기 →</a>
+        <a id="link-chartdeepdive" class="ir-open-link" href="/chartdeepdive/" title="ChartDeepDive 상세 열기" aria-label="ChartDeepDive 상세 열기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5"/><path d="M6 5h5v5"/></svg></a>
       </div>
       <div id="body-chartdeepdive" class="ir-loading">차트 패턴 스캔 중…</div>
     </article>
@@ -640,7 +646,7 @@
     <article class="ir-section" id="sec-buythedip">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>4. BuyTheDip · 눌림목 &amp; 반등 타점</span></div>
-        <a id="link-buythedip" class="ir-open-link" href="/buythedip/">상세 열기 →</a>
+        <a id="link-buythedip" class="ir-open-link" href="/buythedip/" title="BuyTheDip 상세 열기" aria-label="BuyTheDip 상세 열기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5"/><path d="M6 5h5v5"/></svg></a>
       </div>
       <div id="body-buythedip" class="ir-loading">눌림목 반등 통계 계산 중…</div>
     </article>
@@ -649,7 +655,7 @@
     <article class="ir-section full" id="sec-newsfinder">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>5. News Finder · 실시간 뉴스 AI 영향 진단</span></div>
-        <a id="link-newsfinder" class="ir-open-link" href="/newsfinder/">상세 열기 →</a>
+        <a id="link-newsfinder" class="ir-open-link" href="/newsfinder/" title="News Finder 상세 열기" aria-label="News Finder 상세 열기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5"/><path d="M6 5h5v5"/></svg></a>
       </div>
       <div id="body-newsfinder" class="ir-loading">실시간 뉴스 검색 및 AI 분석 중…</div>
     </article>
@@ -773,6 +779,7 @@ function mdToHtml(md) {
 function mountMetricCard(container, opts) {
   const W = 400, H = 120, PAD_Y = 10, SAMPLES = 90, MORPH_MS = 420;
   const periods = opts.periods || [7, 30, 90];
+  const periodLabels = { 7: 'W', 30: 'M', 90: 'Q' };
   const segments = opts.segments || ['A', 'B', 'C'];
   const data = opts.data || [];
   const formatVal = opts.formatVal || (v => Math.round(v).toLocaleString('ko-KR'));
@@ -845,7 +852,7 @@ function mountMetricCard(container, opts) {
         <div class="mc-label">${esc(opts.label || 'Metric')} <strong class="mc-focus-lbl"></strong></div>
         <div class="mc-periods">
           <span class="mc-period-hl"></span>
-          ${periods.map(d => `<button type="button" class="mc-period-btn${d === period ? ' active' : ''}" data-days="${d}">${d}D</button>`).join('')}
+          ${periods.map(d => `<button type="button" class="mc-period-btn${d === period ? ' active' : ''}" data-days="${d}">${periodLabels[d] || d + 'D'}</button>`).join('')}
         </div>
       </div>
       <div class="mc-big">

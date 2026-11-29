@@ -27,45 +27,45 @@
 
   /* ── CSS 변수: 다크 모드 (기본) — report.html과 동일한 글라스모피즘 원칙 ── */
   :root {
-    --bg:       #080a0f;
-    --card:     #11141d;
-    --card2:    #171b26;
-    --border:   rgba(255,255,255,0.08);
-    --border2:  rgba(255,255,255,0.15);
-    --text:     #f8fafc;
-    --text2:    #cbd5e1;
-    --muted:    #8b95a7;
-    --muted2:   #64748b;
-    --topbar:   rgba(8,10,15,0.84);
-    --green:    #00d4aa;
-    --red:      #ff4b6e;
+    --bg:       #363848;
+    --card:     #242733;
+    --card2:    #404353;
+    --border:   rgba(255,255,255,0.10);
+    --border2:  rgba(255,255,255,0.20);
+    --text:     #ffffff;
+    --text2:    #e2e4ec;
+    --muted:    #b0b4c3;
+    --muted2:   #888d9e;
+    --topbar:   rgba(36,39,51,0.88);
+    --green:    #5cc994;
+    --red:      #ff5c5c;
     --up:       #ff4b6e;
     --down:     #3b82f6;
     --yellow:   #fbbf24;
-    --blue:     #3b82f6;
-    --shadow:   rgba(0,0,0,.45);
+    --blue:     #5b8def;
+    --shadow:   rgba(0,0,0,.38);
     --sidebar:  260px;
   }
 
   /* ── CSS 변수: 라이트 모드 — index.html과 동일 ── */
   html.light {
-    --bg:       #f6f7fb;
+    --bg:       #f3f3f3;
     --card:     #ffffff;
-    --card2:    #f1f4f9;
-    --border:   rgba(15,23,42,0.08);
-    --border2:  rgba(15,23,42,0.16);
-    --text:     #0f172a;
-    --text2:    #1e293b;
-    --muted:    #475569;
-    --muted2:   #64748b;
-    --topbar:   rgba(246,247,251,0.92);
-    --green:    #047857;
+    --card2:    #e1d9db;
+    --border:   rgba(30,69,81,0.12);
+    --border2:  rgba(30,69,81,0.22);
+    --text:     #000000;
+    --text2:    #1e4551;
+    --muted:    #4a5e65;
+    --muted2:   #6d7d83;
+    --topbar:   rgba(250,250,250,0.88);
+    --green:    #1e4551;
     --red:      #be123c;
     --up:       #be123c;
     --down:     #1d4ed8;
-    --yellow:   #b45309;
-    --blue:     #1d4ed8;
-    --shadow:   rgba(15,23,42,.08);
+    --yellow:   #e6bc60;
+    --blue:     #1e4551;
+    --shadow:   rgba(30,69,81,.08);
   }
 
   body {
@@ -79,6 +79,9 @@
     overscroll-behavior: none;
     transition: background .25s, color .25s;
   }
+  html.light body {
+    background: linear-gradient(135deg, #e1eef3 0%, #f3f3f3 50%, #fafafa 100%) fixed;
+  }
 
   /* ── Ambient Glow (index.html과 동일) ── */
   .ambient-glow {
@@ -87,8 +90,11 @@
     pointer-events: none;
     z-index: -1;
     background:
-      radial-gradient(circle at 16% 0%, rgba(252, 114, 255, 0.08), transparent 36%),
-      radial-gradient(circle at 84% 6%, rgba(0, 212, 170, 0.07), transparent 34%);
+      radial-gradient(60% 55% at 20% 0%, rgba(92, 201, 148, 0.10), transparent 68%),
+      radial-gradient(50% 45% at 84% 4%, rgba(64, 67, 83, 0.20), transparent 65%);
+  }
+  html.light .ambient-glow {
+    background: none;
   }
   #main-wrap {
     position: relative;

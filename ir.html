@@ -462,7 +462,7 @@
   .mc-bd-pct { width: 34px; text-align: right; color: var(--muted); font: 600 11.5px var(--mono); }
 
   /* ── KokonutUI MarkerText v1.0 Port ── */
-  .mt-root { position: relative; isolation: isolate; }
+  .mt-root { position: relative; isolation: isolate; padding: 6px 10px; }
   .mt-root mark[data-mark], .mt-root s[data-mark], .mt-root span[data-mark] {
     background: transparent; color: inherit; text-decoration: none;
   }
@@ -788,21 +788,45 @@ function rerunIr() {
 function mdToHtml(md, withMarks = false) {
   let markCount = 0;
   const safe = esc(md || '');
-  return safe
+  let html = safe
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^(\d+\.\s+[^\n]+)$/gm, '<h3>$1</h3>')
     .replace(/\*\*(.+?)\*\*/g, (_, inner) => {
-      if (!withMarks || markCount >= 8) return `<strong>${inner}</strong>`;
+      if (!withMarks || markCount >= 8 || /^\d+\./.test(inner.trim())) return `<strong>${inner}</strong>`;
       const idx = markCount++;
-      const types = ['highlight', 'underline', 'highlight', 'box', 'underline', 'circle', 'highlight', 'underline'];
+      const types = ['highlight', 'underline', 'box', 'circle'];
       const t = types[idx % types.length];
-      if (t === 'highlight') return `<mark data-mark="highlight">${inner}</mark>`;
-      return `<span data-mark="${t}"><strong>${inner}</strong></span>`;
+      return t === 'highlight'
+        ? `<mark data-mark="highlight">${inner}</mark>`
+        : `<span data-mark="${t}"><strong>${inner}</strong></span>`;
     })
     .replace(/^- (.+)$/gm, '<li>$1</li>')
     .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
     .replace(/\n{2,}/g, '<br><br>')
     .replace(/\n/g, '<br>');
+
+  if (withMarks && markCount < 6) {
+    const verdictRe = /(^|<br>|\s)(긍정적(?:인)?|부정적(?:인)?|우려됨|중립적(?:인)?|호재|악재|리스크)(?=\s|<br>|[.,]|$)/g;
+    html = html.replace(verdictRe, (m, pre, word) => {
+      if (markCount >= 7) return m;
+      const t = markCount++ % 2 === 0 ? 'box' : 'circle';
+      return `${pre}<span data-mark="${t}"><strong>${word}</strong></span>`;
+    });
+    const quoteRe = /&#39;([^&#<]{2,24})&#39;|'([^'<]{2,24})'/g;
+    html = html.replace(quoteRe, (m, a, b) => {
+      if (markCount >= 8) return m;
+      markCount++;
+      return `<mark data-mark="highlight">'${a || b}'</mark>`;
+    });
+    const metricRe = /(\d+(?:\.\d+)?(?:%|만원|억원|조원|달러|원|년))/g;
+    html = html.replace(metricRe, (m, num) => {
+      if (markCount >= 8) return m;
+      markCount++;
+      return `<span data-mark="underline">${num}</span>`;
+    });
+  }
+  return html;
 }
 
 /* ── KokonutUI MarkerText v1.0 Vanilla JS Engine ── */
@@ -1572,7 +1596,7 @@ async function runNewsFinderSection(target) {
             if (evt.impact) impact = evt.impact;
           } catch (e) {}
           if (markdown) {
-            document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${mdToHtml(markdown)}</div>`;
+            document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${mdToHtml(markdown, false)}</div>`;
           }
         }
       }

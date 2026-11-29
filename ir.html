@@ -806,18 +806,26 @@ function mdToHtml(md, withMarks = false) {
     .replace(/\n{2,}/g, '<br><br>')
     .replace(/\n/g, '<br>');
 
-  if (withMarks && markCount < 6) {
-    const verdictRe = /(^|<br>|\s)(긍정적(?:인)?|부정적(?:인)?|우려됨|중립적(?:인)?|호재|악재|리스크)(?=\s|<br>|[.,]|$)/g;
-    html = html.replace(verdictRe, (m, pre, word) => {
-      if (markCount >= 7) return m;
-      const t = markCount++ % 2 === 0 ? 'box' : 'circle';
-      return `${pre}<span data-mark="${t}"><strong>${word}</strong></span>`;
+  if (withMarks && markCount < 8) {
+    const hlPhraseRe = /(미래 성장 동력|긍정적인? (?:신호|영향|전망)|부정적인? (?:영향|요소|전망)|기술적인? 문제|AI\s*공장 전환|실적 개선|수익성 개선|주가 (?:상승|하락)|목표가 (?:상향|하향)|변동성 확대|저평가 구간)/g;
+    html = html.replace(hlPhraseRe, (m, phrase) => {
+      if (markCount >= 8) return m;
+      markCount++;
+      return `<mark data-mark="highlight">${phrase}</mark>`;
     });
     const quoteRe = /&#39;([^&#<]{2,24})&#39;|'([^'<]{2,24})'/g;
     html = html.replace(quoteRe, (m, a, b) => {
       if (markCount >= 8) return m;
       markCount++;
       return `<mark data-mark="highlight">'${a || b}'</mark>`;
+    });
+    const verdictRe = /(^|<br>|\s)(긍정적(?:인)?|부정적(?:인)?|우려됨|중립적(?:인)?|호재|악재|리스크)(?=\s|<br>|[.,]|$)/g;
+    html = html.replace(verdictRe, (m, pre, word) => {
+      if (markCount >= 8) return m;
+      const t = ['highlight', 'box', 'circle'][markCount++ % 3];
+      return t === 'highlight'
+        ? `${pre}<mark data-mark="highlight">${word}</mark>`
+        : `${pre}<span data-mark="${t}"><strong>${word}</strong></span>`;
     });
     const metricRe = /(\d+(?:\.\d+)?(?:%|만원|억원|조원|달러|원|년))/g;
     html = html.replace(metricRe, (m, num) => {

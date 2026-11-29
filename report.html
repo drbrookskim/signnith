@@ -527,22 +527,29 @@
   .rpt-toc.ready { display: block; }
   @media (max-width: 1440px) { .rpt-toc.ready { display: none; } }
   .rpt-toc-head {
+    position: relative; z-index: 1;
     font-size: 0.68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     color: var(--muted2); padding: 2px 8px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
   }
+  .rpt-toc-hl {
+    position: absolute; left: 10px; right: 10px; top: 0;
+    border-radius: 8px; background: var(--card2);
+    pointer-events: none; z-index: 0; will-change: transform, height;
+  }
   .rpt-toc-link {
+    position: relative; z-index: 1;
     display: flex; align-items: center; gap: 7px;
     padding: 6px 8px; border-radius: 8px; font-size: 0.76rem; font-weight: 500;
     color: var(--muted); text-decoration: none; line-height: 1.35;
-    transition: background .15s, color .15s;
+    transition: color .2s;
   }
-  .rpt-toc-link:hover { color: var(--text); background: var(--card2); }
-  .rpt-toc-link.active { color: var(--text); background: var(--card2); font-weight: 700; }
+  .rpt-toc-link:hover { color: var(--text); }
+  .rpt-toc-link.active { color: var(--text); font-weight: 700; }
   .rpt-toc-dot {
     width: 5px; height: 5px; border-radius: 50%; background: var(--border2); flex-shrink: 0;
-    transition: background .15s, transform .15s;
+    transition: background .15s; will-change: transform;
   }
-  .rpt-toc-link.active .rpt-toc-dot { background: var(--green); transform: scale(1.35); }
+  .rpt-toc-link.active .rpt-toc-dot { background: var(--green); }
   .rpt-top-btn {
     position: fixed; right: 24px; bottom: 28px; z-index: 50;
     display: inline-flex; align-items: center; gap: 6px;
@@ -736,14 +743,22 @@
     gap: 8px; flex-wrap: wrap; margin-top: 10px;
   }
   .rpt-px-group {
+    position: relative;
     display: inline-flex; align-items: center; gap: 2px; padding: 3px;
-    border-radius: 8px; border: 1px solid var(--border); background: var(--card);
+    border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+  }
+  .rpt-px-hl {
+    position: absolute; left: 0; top: 3px; height: calc(100% - 6px);
+    border-radius: 999px; background: var(--card2); box-shadow: 0 1px 3px rgba(0,0,0,.16);
+    pointer-events: none; z-index: 0; will-change: transform, width;
   }
   .rpt-px-pill {
+    position: relative; z-index: 1;
     border: none; background: transparent; color: var(--muted); font-family: inherit;
-    font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 0.72rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+    transition: color .25s;
   }
-  .rpt-px-pill.active { background: var(--card2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.16); }
+  .rpt-px-pill.active { color: var(--text); }
   @keyframes pxBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.22; } }
   .px-cursor { animation: pxBlink 1s steps(1, end) infinite; }
 
@@ -1969,12 +1984,14 @@ function renderReport(data) {
       </div>
       <div class="rpt-px-controls">
         <div class="rpt-px-group">
+          <span class="rpt-px-hl" aria-hidden="true"></span>
           <button class="rpt-px-pill active" onclick="setRptPxMetric('Price', this)">Price</button>
           <button class="rpt-px-pill" onclick="setRptPxMetric('Volume', this)">Volume</button>
           <button class="rpt-px-pill" onclick="setRptPxMetric('RSI', this)">RSI</button>
           <button class="rpt-px-pill" onclick="setRptPxMetric('MACD', this)">MACD</button>
         </div>
         <div class="rpt-px-group">
+          <span class="rpt-px-hl" aria-hidden="true"></span>
           <button class="rpt-px-pill active" onclick="setRptPxType('line', this)">Line</button>
           <button class="rpt-px-pill" onclick="setRptPxType('candle', this)">Candle</button>
           <button class="rpt-px-pill" onclick="setRptPxType('bar', this)">Bar</button>
@@ -2459,16 +2476,69 @@ function initReportPixelChart(bars, ind, isKr) {
   const stage = document.getElementById('rpt-px-stage');
   if (!svg || !stage) return;
 
+  (function initRptPxPillSprings() {
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const S = (x, k, c) => ({ x, v: 0, t: x, k, c: reduce ? 2 * Math.sqrt(k) : c });
+    const step = (s, dt) => {
+      const a = -s.k * (s.x - s.t) - s.c * s.v;
+      s.v += a * dt;
+      s.x += s.v * dt;
+    };
+    document.querySelectorAll('.rpt-px-group').forEach(group => {
+      const hl = group.querySelector('.rpt-px-hl');
+      const btns = [...group.querySelectorAll('.rpt-px-pill')];
+      if (!hl || !btns.length) return;
+      const X = S(0, 340, 28), W = S(0, 340, 28);
+      let activeIdx = Math.max(0, btns.findIndex(b => b.classList.contains('active')));
+      let raf = 0, last = 0;
+      const syncInitial = () => {
+        const el = btns[activeIdx];
+        if (!el) return;
+        X.x = X.t = el.offsetLeft;
+        W.x = W.t = el.offsetWidth;
+        hl.style.transform = `translateX(${X.x.toFixed(2)}px)`;
+        hl.style.width = W.x.toFixed(2) + 'px';
+      };
+      syncInitial();
+      requestAnimationFrame(syncInitial);
+      const tick = now => {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        const el = btns[activeIdx];
+        if (el) { X.t = el.offsetLeft; W.t = el.offsetWidth; }
+        for (let k = 0; k < 4; k++) { step(X, dt / 4); step(W, dt / 4); }
+        hl.style.transform = `translateX(${X.x.toFixed(2)}px)`;
+        hl.style.width = Math.max(0, W.x).toFixed(2) + 'px';
+        if (Math.abs(X.x - X.t) < 0.05 && Math.abs(X.v) < 0.05 && Math.abs(W.x - W.t) < 0.05 && Math.abs(W.v) < 0.05) {
+          raf = 0;
+          syncInitial();
+        } else {
+          raf = requestAnimationFrame(tick);
+        }
+      };
+      group._pickPill = btn => {
+        const idx = btns.indexOf(btn);
+        if (idx < 0) return;
+        activeIdx = idx;
+        X.t = btn.offsetLeft;
+        W.t = btn.offsetWidth;
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      };
+    });
+  })();
+
   window._rptPxCtx = { bars, ind, isKr, metric: 'Price', type: 'line', pts: [] };
   window.setRptPxMetric = function(m, btn) {
     btn.parentElement.querySelectorAll('.rpt-px-pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (btn.parentElement._pickPill) btn.parentElement._pickPill(btn);
     window._rptPxCtx.metric = m;
     renderRptPx();
   };
   window.setRptPxType = function(t, btn) {
     btn.parentElement.querySelectorAll('.rpt-px-pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (btn.parentElement._pickPill) btn.parentElement._pickPill(btn);
     window._rptPxCtx.type = t;
     renderRptPx();
   };
@@ -3432,15 +3502,78 @@ function initReportTocAndTop() {
       items.push({ id, text, card });
     });
     if (items.length) {
-      toc.innerHTML = `<div class="rpt-toc-head">Contents</div>` +
+      toc.innerHTML = `<span class="rpt-toc-hl" aria-hidden="true"></span><div class="rpt-toc-head">Contents</div>` +
         items.map((it, i) =>
           `<a href="#${it.id}" class="rpt-toc-link${i === 0 ? ' active' : ''}" data-toc-id="${it.id}"><span class="rpt-toc-dot"></span><span>${it.text}</span></a>`
         ).join('');
       toc.classList.add('ready');
+      const hl = toc.querySelector('.rpt-toc-hl');
       const links = [...toc.querySelectorAll('.rpt-toc-link')];
-      const setActive = id => {
-        links.forEach(a => a.classList.toggle('active', a.dataset.tocId === id));
+      const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const S = (x, k, c) => ({ x, v: 0, t: x, k, c: reduce ? 2 * Math.sqrt(k) : c });
+      const step = (s, dt) => { const a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; };
+      const TY = S(0, 340, 28), TH = S(0, 340, 28);
+      const dots = links.map((_, i) => S(i === 0 ? 1.35 : 1, 520, 14));
+      let curId = items[0].id, tRaf = 0, tLast = 0, tFirst = true;
+
+      const syncTocHl = el => {
+        if (!hl || !el) return;
+        TY.x = TY.t = el.offsetTop;
+        TH.x = TH.t = el.offsetHeight;
+        hl.style.transform = `translateY(${TY.x.toFixed(2)}px)`;
+        hl.style.height = TH.x.toFixed(2) + 'px';
       };
+      const tTick = now => {
+        const dt = Math.min((now - tLast) / 1000, 1 / 30);
+        tLast = now;
+        for (let k = 0; k < 4; k++) {
+          step(TY, dt / 4);
+          step(TH, dt / 4);
+          dots.forEach(d => step(d, dt / 4));
+        }
+        if (hl) {
+          hl.style.transform = `translateY(${TY.x.toFixed(2)}px)`;
+          hl.style.height = Math.max(0, TH.x).toFixed(2) + 'px';
+        }
+        links.forEach((a, i) => {
+          const dot = a.querySelector('.rpt-toc-dot');
+          if (dot) dot.style.transform = `scale(${dots[i].x.toFixed(3)})`;
+        });
+        const settled =
+          Math.abs(TY.x - TY.t) < 0.05 && Math.abs(TY.v) < 0.05 &&
+          Math.abs(TH.x - TH.t) < 0.05 && Math.abs(TH.v) < 0.05 &&
+          dots.every(d => Math.abs(d.x - d.t) < 0.005 && Math.abs(d.v) < 0.01);
+        if (!settled) {
+          tRaf = requestAnimationFrame(tTick);
+        } else {
+          tRaf = 0;
+        }
+      };
+
+      const setActive = id => {
+        const changed = id !== curId;
+        curId = id;
+        let activeEl = null;
+        links.forEach((a, i) => {
+          const on = a.dataset.tocId === id;
+          a.classList.toggle('active', on);
+          dots[i].t = on ? 1.35 : 1;
+          if (on) {
+            activeEl = a;
+            if (changed && !reduce) { dots[i].x = 0.72; dots[i].v = 6; }
+          }
+        });
+        if (activeEl) {
+          if (tFirst) { tFirst = false; syncTocHl(activeEl); }
+          else if (changed) {
+            TY.t = activeEl.offsetTop;
+            TH.t = activeEl.offsetHeight;
+            if (!tRaf) { tLast = performance.now(); tRaf = requestAnimationFrame(tTick); }
+          }
+        }
+      };
+      syncTocHl(links[0]);
+      requestAnimationFrame(() => syncTocHl(links.find(a => a.classList.contains('active')) || links[0]));
       links.forEach(a => {
         a.addEventListener('click', e => {
           e.preventDefault();

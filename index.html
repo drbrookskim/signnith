@@ -455,17 +455,15 @@
     border-radius: 6px;
     transition: filter 0.2s, opacity 0.2s;
   }
-  /* 다크 모드: 로고를 밝게 반전 + screen 블렌딩으로 상단바 배경과 일치 */
+  /* 다크 모드: 투명 배경 로고를 순백(#fff)으로 반전 */
   html:not(.light) .logo-img {
-    filter: invert(1) brightness(0.95);
-    mix-blend-mode: screen;
-    opacity: 0.92;
+    filter: invert(1);
+    opacity: 0.96;
   }
-  /* 라이트 모드: multiply 블렌딩으로 흰 배경 제거해 상단바 배경과 일치 */
+  /* 라이트 모드: 투명 배경 원본(#000) 그대로 */
   html.light .logo-img {
     filter: none;
-    mix-blend-mode: multiply;
-    opacity: 0.88;
+    opacity: 0.90;
   }
   /* 로그인 모달: 투명 없는 솔리드 배경 */
   #auth-modal-inner { background: #111827; }

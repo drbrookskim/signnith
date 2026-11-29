@@ -127,36 +127,56 @@
     margin-left: 4px;
   }
   @media (max-width: 720px) { .topbar-nav { display: none; } }
-  .topbar-search {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--card);
-    border: 1px solid var(--border2);
-    border-radius: 999px;
-    padding: 4px 6px 4px 14px;
-    max-width: 340px;
-    width: 100%;
+  :root {
+    --cb-bg: #242733; --cb-bg-hover: #404353;
+    --cb-text: rgba(255,255,255,.88); --cb-strong: #ffffff;
+    --cb-placeholder: rgba(255,255,255,.45); --cb-muted: rgba(255,255,255,.58);
+    --cb-key: rgba(255,255,255,.10); --cb-key-on: rgba(92,201,148,.28);
   }
-  .topbar-search input {
-    flex: 1;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font: 500 13px var(--sans);
-    min-width: 0;
+  html.light {
+    --cb-bg: #ffffff; --cb-bg-hover: #e1d9db;
+    --cb-text: rgba(0,0,0,.86); --cb-strong: #000000;
+    --cb-placeholder: rgba(30,69,81,.48); --cb-muted: rgba(30,69,81,.62);
+    --cb-key: rgba(30,69,81,.09); --cb-key-on: rgba(230,188,96,.32);
   }
-  .topbar-search button {
-    height: 28px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: #084653;
-    color: #ffffff;
-    font: 700 12px var(--mono);
-    cursor: pointer;
+  .top-search { position: relative; display: flex; align-items: center; justify-content: flex-end; margin-left: auto; overflow: visible; }
+  .cmd-pill {
+    position: relative; height: 36px; border-radius: 20px; overflow: hidden;
+    background: var(--cb-bg); color: var(--cb-text); border: 1px solid var(--border);
+    display: flex; align-items: center;
+    transition: background .15s, width .24s cubic-bezier(.22,1,.36,1); will-change: width, transform;
+    width: 118px;
   }
+  .cmd-pill.open { width: 260px; border-color: var(--border2); }
+  .cmd-pill:not(.open):hover { background: var(--cb-bg-hover); }
+  .cmd-btn {
+    height: 36px; padding: 0 10px 0 14px; border: none; background: transparent; color: inherit;
+    font-family: inherit; font-size: 0.82rem; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; cursor: pointer; outline: none;
+    transition: opacity .18s cubic-bezier(.23,1,.32,1), filter .18s cubic-bezier(.23,1,.32,1);
+  }
+  .cmd-keys { display: inline-flex; align-items: center; gap: 4px; }
+  .cmd-kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 20px; min-width: 20px; padding: 0 6px; border-radius: 6px;
+    background: var(--cb-key); color: var(--cb-muted);
+    font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1;
+    border: none; cursor: inherit;
+  }
+  .cmd-field {
+    position: absolute; inset: 0; display: flex; align-items: center; gap: 8px;
+    padding: 0 10px 0 13px; opacity: 0; pointer-events: none; filter: blur(4px);
+    transition: opacity .18s cubic-bezier(.23,1,.32,1), filter .18s cubic-bezier(.23,1,.32,1);
+  }
+  .cmd-pill.open .cmd-btn { opacity: 0; pointer-events: none; filter: blur(4px); position: absolute; left: 0; }
+  .cmd-pill.open .cmd-field { opacity: 1; pointer-events: auto; filter: blur(0px); transition-delay: .05s; }
+  .cmd-field .s-ico { color: var(--cb-muted); display: inline-flex; flex-shrink: 0; }
+  .cmd-field input {
+    min-width: 0; flex: 1; height: 100%; border: none !important;
+    background: transparent !important; color: var(--cb-strong);
+    font-family: inherit; font-size: 0.84rem; font-weight: 500; outline: none !important;
+  }
+  .cmd-field input::placeholder { color: var(--cb-placeholder); }
   .topbar-right { display: flex; align-items: center; gap: 10px; }
   .theme-toggle-switch {
     position: relative;
@@ -416,7 +436,7 @@
   @media (max-width: 860px) {
     .ir-grid { grid-template-columns: 1fr; }
     .topbar { padding: 0 14px; }
-    .topbar-search { max-width: 190px; }
+    .cmd-pill.open { width: 190px; }
   }
 </style>
 </head>
@@ -438,10 +458,22 @@
     </nav>
     <span class="ir-badge-pill">INTEGRATED RESEARCH</span>
   </div>
-  <form class="topbar-search" onsubmit="event.preventDefault(); rerunIr();">
-    <input id="ir-search-input" type="text" placeholder="종목명 또는 티커...">
-    <button type="submit">IR</button>
-  </form>
+  <div class="top-search" id="cmd-search-root">
+    <div class="cmd-pill" id="cmd-search-pill">
+      <button type="button" class="cmd-btn" id="cmd-search-btn" aria-expanded="false">
+        <span>Search</span>
+        <span class="cmd-keys" aria-hidden="true">
+          <kbd class="cmd-kbd">⌘</kbd>
+          <kbd class="cmd-kbd">K</kbd>
+        </span>
+      </button>
+      <div class="cmd-field" id="cmd-search-field">
+        <span class="s-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input id="ir-search-input" type="text" placeholder="종목명 또는 티커 IR 검색..." aria-label="종목 검색" autocomplete="off">
+        <button type="button" class="cmd-kbd" id="cmd-esc-btn" title="닫기 (Esc)">Esc</button>
+      </div>
+    </div>
+  </div>
   <div class="topbar-right">
     <span id="topbar-user-chip" style="display:none;align-items:center;gap:7px;font-size:0.72rem;color:var(--muted);background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:3px 10px 3px 4px">
       <img id="topbar-user-avatar" src="" alt="" width="22" height="22" style="border-radius:50%;object-fit:cover;display:none;flex-shrink:0">
@@ -598,6 +630,36 @@ function rerunIr() {
   const qs = new URLSearchParams({ ticker: v, name: v, theme: getResolvedTheme() });
   location.href = `ir.html?${qs.toString()}`;
 }
+
+(function bindIrCmdSearch() {
+  const pill = document.getElementById('cmd-search-pill');
+  const btn = document.getElementById('cmd-search-btn');
+  const escBtn = document.getElementById('cmd-esc-btn');
+  const input = document.getElementById('ir-search-input');
+  if (!pill || !btn || !input) return;
+  const open = () => {
+    pill.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    setTimeout(() => { input.focus(); input.select(); }, 30);
+  };
+  const close = () => {
+    pill.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    input.blur();
+  };
+  btn.addEventListener('click', open);
+  if (escBtn) escBtn.addEventListener('click', close);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); rerunIr(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#cmd-search-root')) close();
+  });
+})();
 
 function mdToHtml(md) {
   const safe = esc(md || '');

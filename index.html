@@ -883,14 +883,25 @@
     margin-top: 12px; flex-wrap: wrap;
   }
   .uni-pill-group {
+    position: relative;
     display: inline-flex; align-items: center; gap: 2px; padding: 3px;
     border-radius: 999px; border: 1px solid var(--border); background: var(--card2);
   }
+  .uni-pill-hl {
+    position: absolute; left: 0; top: 3px; height: calc(100% - 6px);
+    border-radius: 999px; background: var(--card);
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    pointer-events: none; z-index: 0; will-change: transform, width;
+  }
   .uni-pill {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 5px;
     border: none; background: transparent; color: var(--muted); font-family: inherit;
     font-size: 0.75rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    transition: color .25s;
   }
-  .uni-pill.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .uni-pill svg { will-change: transform; }
+  .uni-pill.active { color: var(--text); }
 
   /* ── ux-fusion-sample 동일 상세 섹션 레이아웃 ── */
   #dashboard { scroll-margin-top: 76px; }
@@ -906,13 +917,43 @@
   .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 14px; }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
   .score-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  .score-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .score-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 8px;
+    text-align: center;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
   .score-box-lbl { font-size: 0.72rem; color: var(--muted); }
   .score-box-val { font-size: 0.98rem; font-weight: 800; margin-top: 3px; }
   .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-  .kpi-item { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .kpi-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
   .kpi-lbl { font-size: 0.72rem; color: var(--muted); }
   .kpi-val { font-size: 1.12rem; font-weight: 800; margin: 3px 0 2px; }
+  .kpi-val-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 4px 0 2px;
+  }
+  .kpi-val-row .kpi-val { margin: 0; }
   .tabs-bar {
     margin-top: 16px; background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 6px; display: flex; align-items: center;
@@ -5532,18 +5573,24 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
         <div class="kpi-3">
           <div class="kpi-item">
             <div class="kpi-lbl">${tgtLabel}</div>
-            <div class="kpi-val" style="color:var(--up)">${fmt(d.targetPrice,isKr)}</div>
-            <div style="font-size:0.74rem">${pct(tgtPct)}</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val" style="color:var(--up)">${fmt(d.targetPrice,isKr)}</span>
+              <span style="font-size:0.74rem">${pct(tgtPct)}</span>
+            </div>
           </div>
           <div class="kpi-item">
             <div class="kpi-lbl">${stpLabel}</div>
-            <div class="kpi-val" style="color:var(--down)">${fmt(d.stopLoss,isKr)}</div>
-            <div style="font-size:0.74rem">${pct(stpPct)}</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val" style="color:var(--down)">${fmt(d.stopLoss,isKr)}</span>
+              <span style="font-size:0.74rem">${pct(stpPct)}</span>
+            </div>
           </div>
           <div class="kpi-item">
             <div class="kpi-lbl">R:R 비율</div>
-            <div class="kpi-val">${d.rr.toFixed(1)}<span style="font-size:0.85rem;color:var(--muted)">:1</span></div>
-            <div style="font-size:0.74rem"><span class="${d.rr>=2?'delta-up':'delta-down'}">${d.rr>=2?'✓ 양호':'△ 주의'}</span></div>
+            <div class="kpi-val-row">
+              <span class="kpi-val">${d.rr.toFixed(1)}<span style="font-size:0.85rem;color:var(--muted)">:1</span></span>
+              <span style="font-size:0.74rem"><span class="${d.rr>=2?'delta-up':'delta-down'}">${d.rr>=2?'✓ 양호':'△ 주의'}</span></span>
+            </div>
           </div>
         </div>
         ${(()=>{
@@ -5588,11 +5635,13 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
     </div>
     <div class="uni-chart-controls">
       <div class="uni-pill-group">
+        <span class="uni-pill-hl" aria-hidden="true"></span>
         <button class="uni-pill active" onclick="setUniLiveMetric('Price', this)">Price</button>
         <button class="uni-pill" onclick="setUniLiveMetric('Volume', this)">Volume</button>
         <button class="uni-pill" onclick="setUniLiveMetric('RSI', this)">RSI</button>
       </div>
       <div class="uni-pill-group">
+        <span class="uni-pill-hl" aria-hidden="true"></span>
         <button class="uni-pill active" onclick="setUniLiveType('line', this)">${skIcon('chart', 12)}Line</button>
         <button class="uni-pill" onclick="setUniLiveType('candle', this)">Candle</button>
         <button class="uni-pill" onclick="setUniLiveType('bar', this)">${skIcon('bar', 12)}Bar</button>
@@ -6106,17 +6155,93 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
     }
   }
 
-  // Uniswap-style 실시간 SVG 차트 바인딩
+  // Uniswap-style 실시간 SVG 차트 바인딩 (Bottom Bar 스프링 하이라이트 + 아이콘 팝)
+  (function initUniPillSpringGroups() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const S = (x, k, c) => ({ x, v: 0, t: x, k, c: reduce ? 2 * Math.sqrt(k) : c });
+    const step = (s, dt) => {
+      const a = -s.k * (s.x - s.t) - s.c * s.v;
+      s.v += a * dt;
+      s.x += s.v * dt;
+    };
+    document.querySelectorAll('#sec-hero ~ .uni-chart-card .uni-pill-group, .uni-chart-card .uni-pill-group').forEach(group => {
+      const hl = group.querySelector('.uni-pill-hl');
+      const btns = [...group.querySelectorAll('.uni-pill')];
+      if (!hl || !btns.length) return;
+      const X = S(0, 340, 28), W = S(0, 340, 28);
+      const pops = btns.map(() => S(1, 520, 14));
+      let activeIdx = Math.max(0, btns.findIndex(b => b.classList.contains('active')));
+      let raf = 0, last = 0;
+
+      const syncInitial = () => {
+        const el = btns[activeIdx];
+        if (!el) return;
+        X.x = X.t = el.offsetLeft;
+        W.x = W.t = el.offsetWidth;
+        hl.style.transform = `translateX(${X.x.toFixed(2)}px)`;
+        hl.style.width = W.x.toFixed(2) + 'px';
+      };
+      syncInitial();
+      requestAnimationFrame(syncInitial);
+
+      const tick = now => {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        const el = btns[activeIdx];
+        if (el) { X.t = el.offsetLeft; W.t = el.offsetWidth; }
+        for (let k = 0; k < 4; k++) {
+          step(X, dt / 4);
+          step(W, dt / 4);
+          pops.forEach(p => step(p, dt / 4));
+        }
+        hl.style.transform = `translateX(${X.x.toFixed(2)}px)`;
+        hl.style.width = Math.max(0, W.x).toFixed(2) + 'px';
+        btns.forEach((b, idx) => {
+          const svg = b.querySelector('svg');
+          if (svg) svg.style.transform = `scale(${pops[idx].x.toFixed(4)})`;
+        });
+        const settled =
+          Math.abs(X.x - X.t) < 0.05 && Math.abs(X.v) < 0.05 &&
+          Math.abs(W.x - W.t) < 0.05 && Math.abs(W.v) < 0.05 &&
+          pops.every(p => Math.abs(p.x - p.t) < 0.005 && Math.abs(p.v) < 0.01);
+        if (!settled) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          raf = 0;
+          syncInitial();
+          btns.forEach(b => { const s = b.querySelector('svg'); if (s) s.style.transform = 'scale(1)'; });
+        }
+      };
+
+      group._pickPill = btn => {
+        const idx = btns.indexOf(btn);
+        if (idx < 0) return;
+        activeIdx = idx;
+        X.t = btn.offsetLeft;
+        W.t = btn.offsetWidth;
+        if (!reduce) {
+          pops[idx].x = 0.72;
+          pops[idx].v = 6;
+        }
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      };
+    });
+  })();
   window._uniCtx = { bars, ind, isKr, metric: 'Price', type: 'line', pts: [] };
   window.setUniLiveMetric = function(m, btn) {
     btn.parentElement.querySelectorAll('.uni-pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (btn.parentElement._pickPill) btn.parentElement._pickPill(btn);
     window._uniCtx.metric = m;
     renderUniLiveChart();
   };
   window.setUniLiveType = function(t, btn) {
     btn.parentElement.querySelectorAll('.uni-pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (btn.parentElement._pickPill) btn.parentElement._pickPill(btn);
     window._uniCtx.type = t;
     renderUniLiveChart();
   };

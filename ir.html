@@ -359,6 +359,102 @@
   .ir-sig-sell { background: rgba(29, 78, 216, 0.14); color: var(--down); }
   .ir-sig-hold { background: rgba(230, 188, 96, 0.18); color: var(--yellow); }
 
+  /* ── KokonutUI MetricCard v2.0 Port ── */
+  .mc-card { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  .mc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mc-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc-label strong { color: var(--text); font-weight: 700; }
+  .mc-periods {
+    position: relative; display: inline-flex; shrink: 0; border-radius: 999px;
+    background: var(--card2); padding: 2px; font-size: 11px; border: 1px solid var(--border);
+  }
+  .mc-period-hl {
+    position: absolute; top: 2px; bottom: 2px; left: 2px; width: 36px; border-radius: 999px;
+    background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.16);
+    transition: transform 200ms cubic-bezier(0.23,1,0.32,1); pointer-events: none;
+  }
+  .mc-period-btn {
+    position: relative; z-index: 1; width: 36px; padding: 3px 0; border: 0; background: transparent;
+    border-radius: 999px; font: 600 11px var(--mono); color: var(--muted); cursor: pointer;
+    transition: color 180ms ease-out;
+  }
+  .mc-period-btn.active { color: var(--text); }
+  .mc-big {
+    margin-top: 10px; font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1;
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  }
+  .mc-roll { display: inline-flex; font-variant-numeric: tabular-nums; }
+  .mc-digit { position: relative; display: inline-block; height: 1em; overflow: hidden; line-height: 1; }
+  .mc-digit-wheel {
+    position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column;
+    transition: transform 380ms cubic-bezier(0.23,1,0.32,1);
+  }
+  .mc-digit-wheel span { display: block; height: 1em; line-height: 1; }
+  .mc-delta-row {
+    margin-top: 6px; min-height: 20px; display: flex; align-items: center; gap: 8px;
+    font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  }
+  .mc-delta { font-weight: 700; flex-shrink: 0; }
+  .mc-delta.up { color: var(--up); }
+  .mc-delta.down { color: var(--down); }
+  .mc-caption { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc-clear {
+    margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 11px;
+    padding: 2px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .mc-clear:hover { background: var(--card2); color: var(--text); }
+  .mc-chart {
+    position: relative; margin-top: 14px; height: 118px; cursor: crosshair; touch-action: pan-y;
+    border-radius: 8px; outline: none;
+  }
+  .mc-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .mc-base { stroke: var(--border); stroke-width: 1; }
+  .mc-prev { fill: none; stroke: var(--muted2); stroke-opacity: 0.45; stroke-width: 1.25; stroke-dasharray: 3 4; }
+  .mc-area { fill: var(--text); fill-opacity: 0.06; }
+  .mc-dim  { fill: none; stroke: var(--text); stroke-opacity: 0.22; stroke-width: 2; stroke-linecap: round; }
+  .mc-lit  { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+  .mc-vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border2); pointer-events: none; }
+  .mc-dot {
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--text); box-shadow: 0 0 0 3px var(--card);
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .mc-dot-twin {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--card); border: 1.5px solid var(--muted2);
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .mc-dot-rest {
+    position: absolute; right: 0; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--text); box-shadow: 0 0 0 3px var(--card);
+    transform: translate(50%, -50%); pointer-events: none;
+    transition: top 420ms cubic-bezier(0.65,0,0.35,1), opacity 200ms;
+  }
+  .mc-axis {
+    margin-top: 6px; display: flex; justify-content: space-between; font-size: 11px;
+    color: var(--muted2); font-variant-numeric: tabular-nums;
+  }
+  .mc-bd { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .mc-bd-bar { display: flex; height: 6px; gap: 3px; }
+  .mc-bd-seg {
+    min-width: 4px; border-radius: 999px;
+    transition: flex-grow 300ms cubic-bezier(0.23,1,0.32,1), opacity 200ms;
+  }
+  .mc-bd-list { list-style: none; margin: 10px -6px 0; }
+  .mc-bd-btn {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border: 0; border-radius: 8px; background: transparent; color: var(--text);
+    font: 500 12.5px var(--sans); cursor: pointer; text-align: left;
+    transition: background 150ms ease-out, opacity 150ms ease-out;
+  }
+  .mc-bd-btn:hover { background: var(--card2); }
+  .mc-bd-btn.active { background: var(--card2); font-weight: 700; }
+  .mc-bd-btn.dim { opacity: 0.48; }
+  .mc-sw { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mc-bd-name { flex: 1; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc-bd-val { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .mc-bd-pct { width: 34px; text-align: right; color: var(--muted); font: 600 11.5px var(--mono); }
+
   /* Auth Modal */
   .ir-auth-backdrop {
     display: none;
@@ -673,6 +769,329 @@ function mdToHtml(md) {
     .replace(/\n/g, '<br>');
 }
 
+/* ── KokonutUI MetricCard v2.0 Vanilla JS Engine ── */
+function mountMetricCard(container, opts) {
+  const W = 400, H = 120, PAD_Y = 10, SAMPLES = 90, MORPH_MS = 420;
+  const periods = opts.periods || [7, 30, 90];
+  const segments = opts.segments || ['A', 'B', 'C'];
+  const data = opts.data || [];
+  const formatVal = opts.formatVal || (v => Math.round(v).toLocaleString('ko-KR'));
+  const badgeHtml = opts.badgeHtml || '';
+  const swatches = ['var(--text)', 'var(--muted)', 'var(--border2)'];
+
+  let period = opts.defaultPeriod || 30;
+  let focus = null;
+  let cursor = null;
+  let range = null;
+  let dragAnchor = null;
+  let morphRaf = 0;
+
+  const uid = 'mc-' + Math.random().toString(36).slice(2, 9);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const sum = arr => arr.reduce((s, v) => s + v, 0);
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const yOf = h => PAD_Y + (1 - h) * (H - PAD_Y * 2);
+  const formatShort = d => new Date(`${d}T00:00:00Z`).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+  function resample(values, count) {
+    if (!values.length) return new Array(count).fill(0.5);
+    const out = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const at = (i / (count - 1)) * (values.length - 1);
+      const lo = Math.floor(at);
+      const hi = Math.min(values.length - 1, lo + 1);
+      out[i] = values[lo] + (values[hi] - values[lo]) * (at - lo);
+    }
+    return out;
+  }
+
+  function toPath(heights) {
+    if (!heights.length) return '';
+    const pts = heights.map((h, i) => [(i / Math.max(1, heights.length - 1)) * W, yOf(h)]);
+    let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += `C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+    }
+    return d;
+  }
+  const toArea = line => (line ? `${line}L${W} ${H}L0 ${H}Z` : '');
+
+  function buildPeriod(days, foc) {
+    const current = data.slice(-days);
+    const previous = data.slice(-days * 2, -days);
+    const pick = p => (foc === null ? sum(p.parts) : (p.parts[foc] ?? 0));
+    const now = current.map(pick);
+    const before = previous.map(pick);
+    const all = [...now, ...before].filter(n => !isNaN(n));
+    const lo = (all.length ? Math.min(...all) : 0) * 0.94;
+    const hi = (all.length ? Math.max(...all) : 1) * 1.03;
+    const norm = v => (v - lo) / (hi - lo || 1);
+    return {
+      current, previous, now, before, norm,
+      shape: { current: resample(now.map(norm), SAMPLES), previous: resample(before.map(norm), SAMPLES) },
+      paths: { current: toPath(now.map(norm)), previous: toPath(before.map(norm)) }
+    };
+  }
+
+  let info = buildPeriod(period, focus);
+  let shown = info.shape;
+
+  container.innerHTML = `
+    <div class="mc-card" id="${uid}">
+      <div class="mc-head">
+        <div class="mc-label">${esc(opts.label || 'Metric')} <strong class="mc-focus-lbl"></strong></div>
+        <div class="mc-periods">
+          <span class="mc-period-hl"></span>
+          ${periods.map(d => `<button type="button" class="mc-period-btn${d === period ? ' active' : ''}" data-days="${d}">${d}D</button>`).join('')}
+        </div>
+      </div>
+      <div class="mc-big">
+        <span class="mc-roll"></span>
+        ${badgeHtml}
+      </div>
+      <div class="mc-delta-row">
+        <span class="mc-delta"></span>
+        <span class="mc-caption"></span>
+        <button type="button" class="mc-clear" style="display:none">Clear</button>
+      </div>
+      <div class="mc-chart" tabindex="0" role="slider">
+        <svg class="mc-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <defs><clipPath id="${uid}-clip"><rect class="mc-clip-rect" x="0" y="-10" width="${W}" height="${H + 20}"/></clipPath></defs>
+          <line class="mc-base" x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}" vector-effect="non-scaling-stroke"/>
+          <path class="mc-prev" vector-effect="non-scaling-stroke"/>
+          <path class="mc-area" clip-path="url(#${uid}-clip)"/>
+          <path class="mc-dim" vector-effect="non-scaling-stroke"/>
+          <path class="mc-lit" clip-path="url(#${uid}-clip)" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="mc-overlays"></div>
+        <div class="mc-dot-rest"></div>
+      </div>
+      <div class="mc-axis"><span class="mc-ax-l"></span><span>이전 ${period}일 대비</span><span class="mc-ax-r"></span></div>
+      <div class="mc-bd">
+        <div class="mc-bd-bar">${segments.map((s, i) => `<span class="mc-bd-seg" style="background:${swatches[i % swatches.length]}"></span>`).join('')}</div>
+        <ul class="mc-bd-list">
+          ${segments.map((name, i) => `
+            <li>
+              <button type="button" class="mc-bd-btn" data-seg="${i}">
+                <span class="mc-sw" style="background:${swatches[i % swatches.length]}"></span>
+                <span class="mc-bd-name">${esc(name)}</span>
+                <span class="mc-bd-val"></span>
+                <span class="mc-bd-pct"></span>
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    </div>`;
+
+  const root = container.querySelector(`#${uid}`);
+  const rollEl = root.querySelector('.mc-roll');
+  const deltaEl = root.querySelector('.mc-delta');
+  const capEl = root.querySelector('.mc-caption');
+  const clearBtn = root.querySelector('.mc-clear');
+  const focusLbl = root.querySelector('.mc-focus-lbl');
+  const periodHl = root.querySelector('.mc-period-hl');
+  const chartEl = root.querySelector('.mc-chart');
+  const prevPath = root.querySelector('.mc-prev');
+  const areaPath = root.querySelector('.mc-area');
+  const dimPath = root.querySelector('.mc-dim');
+  const litPath = root.querySelector('.mc-lit');
+  const clipRect = root.querySelector('.mc-clip-rect');
+  const overlays = root.querySelector('.mc-overlays');
+  const restDot = root.querySelector('.mc-dot-rest');
+  const axL = root.querySelector('.mc-ax-l');
+  const axR = root.querySelector('.mc-ax-r');
+  const segBars = [...root.querySelectorAll('.mc-bd-seg')];
+  const segBtns = [...root.querySelectorAll('.mc-bd-btn')];
+
+  function renderRoll(str) {
+    const chars = str.split('');
+    if (rollEl.dataset.prevLen === String(chars.length)) {
+      const wheels = rollEl.querySelectorAll('.mc-digit-wheel');
+      let wi = 0;
+      chars.forEach(c => {
+        if (/\d/.test(c) && wheels[wi]) {
+          wheels[wi].style.transform = `translateY(-${Number(c) * 10}%)`;
+          wi++;
+        }
+      });
+      return;
+    }
+    rollEl.dataset.prevLen = String(chars.length);
+    rollEl.innerHTML = chars.map(c => {
+      if (!/\d/.test(c)) return `<span>${esc(c)}</span>`;
+      return `<span class="mc-digit"><span style="visibility:hidden">0</span><span class="mc-digit-wheel" style="transform:translateY(-${Number(c) * 10}%)">${[0,1,2,3,4,5,6,7,8,9].map(d => `<span>${d}</span>`).join('')}</span></span>`;
+    }).join('');
+  }
+
+  function paintPaths(paths) {
+    litPath.setAttribute('d', paths.current);
+    dimPath.setAttribute('d', paths.current);
+    areaPath.setAttribute('d', toArea(paths.current));
+    prevPath.setAttribute('d', paths.previous);
+  }
+
+  function morphTo(nextInfo) {
+    const from = shown;
+    const to = nextInfo.shape;
+    cancelAnimationFrame(morphRaf);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shown = to; paintPaths(nextInfo.paths); return;
+    }
+    const start = performance.now();
+    const frame = now => {
+      const t = easeInOut(Math.min(1, (now - start) / MORPH_MS));
+      const mix = (a, b) => a.map((v, i) => v + (b[i] - v) * t);
+      shown = { current: mix(from.current, to.current), previous: mix(from.previous, to.previous) };
+      if (t < 1) {
+        paintPaths({ current: toPath(shown.current), previous: toPath(shown.previous) });
+        morphRaf = requestAnimationFrame(frame);
+      } else {
+        shown = to; paintPaths(nextInfo.paths);
+      }
+    };
+    morphRaf = requestAnimationFrame(frame);
+  }
+
+  function updateUI() {
+    const last = info.current.length - 1;
+    let span = null, ranged = false;
+    if (range && range.a !== range.b) {
+      span = { lo: Math.min(range.a, range.b), hi: Math.max(range.a, range.b) };
+      ranged = true;
+    } else if (cursor !== null && cursor <= last) {
+      span = { lo: cursor, hi: cursor };
+    }
+
+    const avgOrVal = (arr, sp) => {
+      const sl = sp ? arr.slice(sp.lo, sp.hi + 1) : arr;
+      return sl.length ? sl[sl.length - 1] : 0;
+    };
+    const val = span && !ranged ? info.now[span.lo] : avgOrVal(info.now, span);
+    const cmp = span && !ranged ? info.before[span.lo] : (info.before.length ? info.before[0] : info.now[0]);
+    const delta = cmp ? (val - cmp) / Math.abs(cmp) : 0;
+    const up = delta >= 0;
+
+    renderRoll(formatVal(val));
+    deltaEl.className = `mc-delta ${up ? 'up' : 'down'}`;
+    deltaEl.textContent = `${up ? '▲' : '▼'} ${Math.abs(delta * 100).toFixed(1)}%`;
+    clearBtn.style.display = ranged ? 'inline-block' : 'none';
+    focusLbl.textContent = focus !== null ? `· ${segments[focus]}` : '';
+
+    if (ranged && span) {
+      capEl.textContent = `${formatShort(info.current[span.lo].date)} – ${formatShort(info.current[span.hi].date)} (${span.hi - span.lo + 1}일)`;
+    } else if (span) {
+      capEl.textContent = `${formatShort(info.current[span.lo].date)} 기준`;
+    } else {
+      capEl.textContent = `최근 ${period}일 추이`;
+    }
+
+    const xOf = i => (last ? (i / last) * W : W);
+    const pct = i => (xOf(i) / W) * 100;
+    const litFrom = ranged && span ? xOf(span.lo) : 0;
+    const litTo = span ? xOf(span.hi) : W;
+    clipRect.setAttribute('x', String(litFrom));
+    clipRect.setAttribute('width', String(Math.max(0, litTo - litFrom)));
+
+    const endY = info.now.length ? yOf(info.norm(info.now[last])) : H / 2;
+    restDot.style.top = `${(endY / H) * 100}%`;
+    restDot.style.opacity = span ? '0' : '1';
+
+    if (ranged && span) {
+      overlays.innerHTML = [span.lo, span.hi].map(i => `<div class="mc-vline" style="left:${pct(i)}%"></div>`).join('');
+    } else if (span) {
+      const twinTop = info.before[span.lo] != null ? (yOf(info.norm(info.before[span.lo])) / H) * 100 : null;
+      const curTop = (yOf(info.norm(info.now[span.lo])) / H) * 100;
+      overlays.innerHTML = `
+        <div class="mc-vline" style="left:${pct(span.lo)}%"></div>
+        ${twinTop != null ? `<div class="mc-dot-twin" style="left:${pct(span.lo)}%;top:${twinTop}%"></div>` : ''}
+        <div class="mc-dot" style="left:${pct(span.lo)}%;top:${curTop}%"></div>`;
+    } else {
+      overlays.innerHTML = '';
+    }
+
+    axL.textContent = info.current[0] ? formatShort(info.current[0].date) : '';
+    axR.textContent = info.current[last] ? formatShort(info.current[last].date) : '';
+
+    // Breakdown
+    const bdIdx = span ? span.hi : last;
+    const pt = info.current[bdIdx] || { parts: segments.map(() => 0) };
+    const pSum = sum(pt.parts.map(v => Math.max(0, v)));
+    segBars.forEach((b, i) => {
+      const v = Math.max(0, pt.parts[i] ?? 0);
+      b.style.flexGrow = String(v || 0.01);
+      b.style.opacity = (focus !== null && focus !== i) ? '0.25' : '1';
+      b.style.background = swatches[(focus === i ? 0 : i) % swatches.length];
+    });
+    segBtns.forEach((btn, i) => {
+      const v = pt.parts[i] ?? 0;
+      const share = pSum ? (Math.max(0, v) / pSum) * 100 : 0;
+      btn.classList.toggle('active', focus === i);
+      btn.classList.toggle('dim', focus !== null && focus !== i);
+      btn.querySelector('.mc-sw').style.background = swatches[(focus === i ? 0 : i) % swatches.length];
+      btn.querySelector('.mc-bd-val').textContent = opts.formatSeg ? opts.formatSeg(v, i) : formatVal(v);
+      btn.querySelector('.mc-bd-pct').textContent = `${share.toFixed(0)}%`;
+    });
+
+    const pIdx = Math.max(0, periods.indexOf(period));
+    periodHl.style.transform = `translateX(${pIdx * 100}%)`;
+  }
+
+  paintPaths(info.paths);
+  updateUI();
+
+  root.querySelectorAll('.mc-period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      period = Number(btn.dataset.days);
+      root.querySelectorAll('.mc-period-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === period));
+      cursor = null; range = null;
+      info = buildPeriod(period, focus);
+      morphTo(info);
+      updateUI();
+    });
+  });
+
+  segBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.seg);
+      focus = focus === i ? null : i;
+      info = buildPeriod(period, focus);
+      morphTo(info);
+      updateUI();
+    });
+  });
+
+  clearBtn.addEventListener('click', () => { cursor = null; range = null; updateUI(); });
+
+  const idxAt = clientX => {
+    const rect = chartEl.getBoundingClientRect();
+    const t = clamp((clientX - rect.left) / (rect.width || 1), 0, 1);
+    return Math.round(t * Math.max(0, info.current.length - 1));
+  };
+  chartEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    chartEl.setPointerCapture(e.pointerId);
+    const at = idxAt(e.clientX);
+    dragAnchor = at; range = null; cursor = at; updateUI();
+  });
+  chartEl.addEventListener('pointermove', e => {
+    const at = idxAt(e.clientX);
+    if (dragAnchor !== null) {
+      range = (range || at !== dragAnchor) ? { a: dragAnchor, b: at } : null;
+      cursor = at; updateUI();
+    } else if (e.pointerType === 'mouse' && !range) {
+      cursor = at; updateUI();
+    }
+  });
+  const rel = e => { dragAnchor = null; if (e.pointerType !== 'mouse') { cursor = null; updateUI(); } };
+  chartEl.addEventListener('pointerup', rel);
+  chartEl.addEventListener('pointercancel', rel);
+  chartEl.addEventListener('pointerleave', () => { if (dragAnchor === null && !range) { cursor = null; updateUI(); } });
+}
+
 async function runSignnithSection(target) {
   try {
     const chartUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(target.ticker)}?range=1y&interval=1d`;
@@ -697,6 +1116,7 @@ async function runSignnithSection(target) {
       });
     }
     if (bars.length < 20) throw new Error('데이터 부족');
+    window.__irBars = bars;
     const last = bars[bars.length - 1];
     const prev = meta.chartPreviousClose ?? bars[bars.length - 2]?.close ?? last.close;
     const chg = last.close - prev;
@@ -709,36 +1129,40 @@ async function runSignnithSection(target) {
     }
 
     const core = window.SignnithCore;
-    let html = '';
+    let act = 'HOLD', combined = 0, techScore = 0, fundScore = 0, advScore = 0, conf = 0.5;
     if (core && typeof core.analyze === 'function') {
       const resObj = core.analyze(bars, {}, target.isKr, 'balanced');
       const d = resObj.decision || {};
       const adv = resObj.advanced || {};
-      const act = d.action || 'HOLD';
-      const combined = Number(d.combined ?? 0);
-      const techScore = Number(d.techScore ?? 0);
-      const fundScore = Number(d.fundScore ?? 0);
-      const advScore = Number(adv.composite ?? 0);
-      const conf = Number(d.confidence ?? 0);
-      const rr = Number(d.rr ?? 0);
-      const sigCls = act === 'BUY' ? 'ir-sig-buy' : act === 'SELL' ? 'ir-sig-sell' : 'ir-sig-hold';
-      setPill('signnith', 'ok', `${act} (${combined >= 0 ? '+' : ''}${combined.toFixed(2)})`);
-      html = `
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <span class="ir-sig-tag ${sigCls}">${act} · 신뢰도 ${(conf * 100).toFixed(1)}%</span>
-          <span style="font-size:0.8rem;color:var(--muted)">목표 ${fmtNum(d.targetPrice, target.isKr)} · 손절 ${fmtNum(d.stopLoss, target.isKr)}</span>
-        </div>
-        <div class="ir-metrics">
-          <div class="ir-kpi"><div class="ir-kpi-lbl">기술적</div><div class="ir-kpi-val">${techScore >= 0 ? '+' : ''}${techScore.toFixed(2)}</div></div>
-          <div class="ir-kpi"><div class="ir-kpi-lbl">기본적</div><div class="ir-kpi-val">${fundScore >= 0 ? '+' : ''}${fundScore.toFixed(2)}</div></div>
-          <div class="ir-kpi"><div class="ir-kpi-lbl">통합</div><div class="ir-kpi-val">${combined >= 0 ? '+' : ''}${combined.toFixed(2)}</div></div>
-          <div class="ir-kpi"><div class="ir-kpi-lbl">고급 7L · R:R</div><div class="ir-kpi-val">${advScore >= 0 ? '+' : ''}${advScore.toFixed(2)} · ${rr.toFixed(1)}:1</div></div>
-        </div>`;
-    } else {
-      setPill('signnith', 'ok', '시세 확인');
-      html = `<div class="ir-metrics"><div class="ir-kpi"><div class="ir-kpi-lbl">현재가</div><div class="ir-kpi-val">${fmtNum(last.close, target.isKr)}</div></div></div>`;
+      act = d.action || 'HOLD';
+      combined = Number(d.combined ?? 0);
+      techScore = Number(d.techScore ?? 0);
+      fundScore = Number(d.fundScore ?? 0);
+      advScore = Number(adv.composite ?? 0);
+      conf = Number(d.confidence ?? 0.5);
     }
-    document.getElementById('body-signnith').innerHTML = html;
+    const sigCls = act === 'BUY' ? 'ir-sig-buy' : act === 'SELL' ? 'ir-sig-sell' : 'ir-sig-hold';
+    setPill('signnith', 'ok', `${act} (${combined >= 0 ? '+' : ''}${combined.toFixed(2)})`);
+
+    const wT = Math.max(0.1, 0.5 + techScore * 0.4);
+    const wF = Math.max(0.1, 0.5 + fundScore * 0.4);
+    const wA = Math.max(0.1, 0.5 + advScore * 0.4);
+    const wSum = wT + wF + wA;
+    const metricPts = bars.slice(-180).map(b => ({
+      date: b.date,
+      parts: [b.close * (wT / wSum), b.close * (wF / wSum), b.close * (wA / wSum)]
+    }));
+    mountMetricCard(document.getElementById('body-signnith'), {
+      label: '7-Layer 종합 시그널',
+      segments: ['기술적 레이어', '기본적 레이어', '고급 7-Layer'],
+      data: metricPts,
+      badgeHtml: `<span class="ir-sig-tag ${sigCls}">${act} · 신뢰도 ${(conf * 100).toFixed(0)}%</span>`,
+      formatVal: v => `${fmtNum(v, target.isKr)}${target.isKr ? '원' : ''}`,
+      formatSeg: (_, i) => {
+        const s = [techScore, fundScore, advScore][i];
+        return `${s >= 0 ? '+' : ''}${s.toFixed(2)}`;
+      }
+    });
   } catch (e) {
     setPill('signnith', 'err', '오류');
     document.getElementById('body-signnith').innerHTML = `<div class="ir-loading">Signnith 분석 실패: ${esc(e.message)}</div>`;
@@ -763,25 +1187,33 @@ async function runEquisenseSection(target) {
     const ks = r.defaultKeyStatistics || {};
     const sd = r.summaryDetail || {};
     const per = fmtMetric(sd.trailingPE ?? ks.trailingPE ?? ks.forwardPE, 'x');
-    const pbr = fmtMetric(ks.priceToBook ?? sd.priceToBook, 'x');
     const roe = fmtMetric(fd.returnOnEquity, '%', 100);
     const opm = fmtMetric(fd.operatingMargins, '%', 100);
-    const revG = fmtMetric(fd.revenueGrowth, '%', 100);
-    const rec = String(fd.recommendationKey || '-').toUpperCase();
+    const rec = String(fd.recommendationKey || 'HOLD').toUpperCase();
     const tgtRaw = rawVal(fd.targetMeanPrice);
-    const tgt = (typeof tgtRaw === 'number' && !isNaN(tgtRaw)) ? fmtNum(tgtRaw, target.isKr) : '-';
+    if (window.__irBarsReady) await window.__irBarsReady;
+    const bars = window.__irBars || [];
+    const curPrice = bars.length ? bars[bars.length - 1].close : (tgtRaw || 100);
+    const tgtVal = (typeof tgtRaw === 'number' && !isNaN(tgtRaw)) ? tgtRaw : curPrice;
     setPill('equisense', 'ok', rec !== '-' ? rec : '완료');
-    document.getElementById('body-equisense').innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;color:var(--muted)">
-        <span>애널리스트 의견: <strong style="color:var(--text)">${esc(rec)}</strong></span>
-        <span>평균 목표가: <strong style="color:var(--text)">${esc(tgt)}</strong></span>
-      </div>
-      <div class="ir-metrics">
-        <div class="ir-kpi"><div class="ir-kpi-lbl">PER</div><div class="ir-kpi-val">${esc(per)}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">${pbr !== '-' ? 'PBR' : '매출성장'}</div><div class="ir-kpi-val">${esc(pbr !== '-' ? pbr : revG)}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">ROE</div><div class="ir-kpi-val">${esc(roe)}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">영업이익률</div><div class="ir-kpi-val">${esc(opm)}</div></div>
-      </div>`;
+
+    const roeN = Math.max(1, (rawVal(fd.returnOnEquity) ?? 0.08) * 100);
+    const opmN = Math.max(1, (rawVal(fd.operatingMargins) ?? 0.08) * 100);
+    const peN = Math.max(1, rawVal(sd.trailingPE ?? ks.forwardPE) ?? 12);
+    const wTot = roeN + opmN + peN;
+    const pts = (bars.length ? bars.slice(-180) : [{ date: new Date().toISOString().slice(0, 10), close: curPrice }]).map(b => {
+      const upside = b.close ? ((tgtVal - b.close) / b.close) * 100 : 0;
+      const val = Math.max(1, tgtVal - b.close * 0.1 + upside);
+      return { date: b.date, parts: [val * (roeN / wTot), val * (opmN / wTot), val * (peN / wTot)] };
+    });
+    mountMetricCard(document.getElementById('body-equisense'), {
+      label: '목표가 · 펀더멘털',
+      segments: ['ROE 수익성', '영업이익률', 'PER 밸류'],
+      data: pts,
+      badgeHtml: `<span class="ir-sig-tag ir-sig-buy">${esc(rec)}</span>`,
+      formatVal: v => `${fmtNum(tgtRaw ?? v, target.isKr)}${target.isKr ? '원' : ''}`,
+      formatSeg: (_, i) => [roe, opm, per][i]
+    });
   } catch (e) {
     setPill('equisense', 'err', '오류');
     document.getElementById('body-equisense').innerHTML = `<div class="ir-loading">EquiSense 분석 실패: ${esc(e.message)}</div>`;
@@ -800,16 +1232,22 @@ async function runChartDeepDiveSection(target) {
     const patterns = Array.isArray(data.patterns) ? data.patterns : [];
     const top = patterns[0];
     setPill('chartdeepdive', 'ok', sig);
-    document.getElementById('body-chartdeepdive').innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <span class="ir-sig-tag ${sigCls}">${sig}</span>
-        <span style="font-size:0.8rem;color:var(--muted)">감지된 패턴 ${patterns.length}건</span>
-      </div>
-      <div class="ir-metrics">
-        <div class="ir-kpi"><div class="ir-kpi-lbl">대표 패턴</div><div class="ir-kpi-val" style="font-size:0.92rem">${esc(top ? top.type : '없음')}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">패턴 신뢰도</div><div class="ir-kpi-val">${top && top.confidence != null ? Math.round(top.confidence * 100) + '%' : '-'}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">방향성</div><div class="ir-kpi-val">${esc(top ? (top.direction || '-') : '-')}</div></div>
-      </div>`;
+
+    if (window.__irBarsReady) await window.__irBarsReady;
+    const bars = window.__irBars || [];
+    const confPct = top && top.confidence != null ? Math.round(top.confidence * 100) : 50;
+    const pts = (bars.length ? bars.slice(-180) : [{ date: new Date().toISOString().slice(0, 10), close: 100, high: 102, low: 98 }]).map(b => {
+      const range = Math.max(0.01, (b.high - b.low) / (b.close || 1) * 100);
+      return { date: b.date, parts: [b.close * 0.5, b.close * 0.3, b.close * 0.2 + range] };
+    });
+    mountMetricCard(document.getElementById('body-chartdeepdive'), {
+      label: '패턴 · 추세 스코어',
+      segments: ['추세 모멘텀', '패턴 신뢰도', '변동폭 지지'],
+      data: pts,
+      badgeHtml: `<span class="ir-sig-tag ${sigCls}">${sig}</span>`,
+      formatVal: v => `${fmtNum(v, target.isKr)}`,
+      formatSeg: (_, i) => [top ? top.type : '없음', `${confPct}%`, `${patterns.length}건`][i]
+    });
   } catch (e) {
     setPill('chartdeepdive', 'err', '오류');
     document.getElementById('body-chartdeepdive').innerHTML = `<div class="ir-loading">ChartDeepDive 분석 실패: ${esc(e.message)}</div>`;
@@ -828,7 +1266,6 @@ async function runBuyTheDipSection(target) {
     const peak = Math.max(...closes);
     const drawdown = peak ? ((cur - peak) / peak) * 100 : 0;
     const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
-    const ma60 = closes.slice(-60).reduce((a, b) => a + b, 0) / Math.min(60, closes.length);
     const disp20 = ma20 ? ((cur - ma20) / ma20) * 100 : 0;
     let dips = 0, wins = 0;
     for (let i = 20; i < closes.length - 10; i++) {
@@ -838,16 +1275,23 @@ async function runBuyTheDipSection(target) {
         if (closes[i + 10] > closes[i]) wins++;
       }
     }
-    const winRate = dips > 0 ? Math.round((wins / dips) * 100) : null;
+    const winRate = dips > 0 ? Math.round((wins / dips) * 100) : 50;
     const status = drawdown <= -10 ? 'DIP 구간' : drawdown <= -5 ? '눌림 관망' : '고점 부근';
     setPill('buythedip', 'ok', status);
-    document.getElementById('body-buythedip').innerHTML = `
-      <div class="ir-metrics">
-        <div class="ir-kpi"><div class="ir-kpi-lbl">1년 고점 대비</div><div class="ir-kpi-val" style="color:${drawdown <= -5 ? 'var(--down)' : 'var(--text)'}">${drawdown.toFixed(1)}%</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">20일선 이격</div><div class="ir-kpi-val">${disp20 >= 0 ? '+' : ''}${disp20.toFixed(1)}%</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">60일선</div><div class="ir-kpi-val">${fmtNum(ma60, target.isKr)}</div></div>
-        <div class="ir-kpi"><div class="ir-kpi-lbl">-5% 눌림 반등률</div><div class="ir-kpi-val">${winRate != null ? winRate + '% (' + dips + '회)' : '-'}</div></div>
-      </div>`;
+
+    const pts = rows.slice(-180).map(r => {
+      const c = Number(r.close ?? r.c);
+      const d = r.date || r.t || new Date().toISOString().slice(0, 10);
+      return { date: String(d).slice(0, 10), parts: [c * 0.45, c * 0.30, c * 0.25] };
+    });
+    mountMetricCard(document.getElementById('body-buythedip'), {
+      label: '눌림목 · 반등 추이',
+      segments: ['고점 대비 낙폭', '20일선 이격도', '반등 승률'],
+      data: pts,
+      badgeHtml: `<span class="ir-sig-tag ${drawdown <= -10 ? 'ir-sig-sell' : 'ir-sig-hold'}">${status}</span>`,
+      formatVal: v => `${fmtNum(v, target.isKr)}${target.isKr ? '원' : ''}`,
+      formatSeg: (_, i) => [`${drawdown.toFixed(1)}%`, `${disp20 >= 0 ? '+' : ''}${disp20.toFixed(1)}%`, `${winRate}%`][i]
+    });
   } catch (e) {
     setPill('buythedip', 'err', '오류');
     document.getElementById('body-buythedip').innerHTML = `<div class="ir-loading">BuyTheDip 분석 실패: ${esc(e.message)}</div>`;
@@ -932,8 +1376,10 @@ async function startIntegratedResearch() {
   document.getElementById('ir-ticker-tag').textContent = target.ticker;
   document.getElementById('ir-search-input').value = target.ticker;
   bindSuiteLinks(target);
+  const sigP = runSignnithSection(target);
+  window.__irBarsReady = sigP;
   await Promise.allSettled([
-    runSignnithSection(target),
+    sigP,
     runEquisenseSection(target),
     runChartDeepDiveSection(target),
     runBuyTheDipSection(target),

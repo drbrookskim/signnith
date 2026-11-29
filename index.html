@@ -530,8 +530,9 @@
     position: absolute; top: 2px; left: 2px; width: 22px; height: 22px;
     border-radius: 50%; background: var(--card); color: var(--text); display: flex;
     align-items: center; justify-content: center; font-size: 0.78rem;
-    transition: transform .2s ease; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); will-change: transform;
   }
+  .theme-toggle-knob svg { will-change: transform; }
   html.light .theme-toggle-knob { transform: translateX(24px); }
   .search-wrap {
     max-width: 1300px;
@@ -758,14 +759,22 @@
 
   .fav-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; white-space: nowrap; }
   .view-sw {
+    position: relative;
     display: inline-flex; background: var(--card2); border: 1px solid var(--border);
     border-radius: 999px; padding: 2px; gap: 2px;
   }
+  .view-sw-hl {
+    position: absolute; left: 0; top: 2px; height: calc(100% - 4px);
+    border-radius: 999px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    pointer-events: none; z-index: 0; will-change: transform, width;
+  }
   .view-sw-btn {
+    position: relative; z-index: 1;
     border: none; background: transparent; color: var(--muted); font-family: inherit;
     font-size: 0.68rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    transition: color .25s;
   }
-  .view-sw-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .view-sw-btn.active { color: var(--text); }
   .fav-section { scroll-margin-top: 76px; }
   .fav-tiles {
     display: grid;
@@ -1882,7 +1891,8 @@
       <button class="fav-toggle" onclick="toggleFav()" aria-label="피드 접기" title="피드 접기" style="width:32px;height:32px;padding:0;border-radius:999px;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="view-sw" role="group" aria-label="보기 전환">
+      <div class="view-sw" id="fav-view-sw" role="group" aria-label="보기 전환">
+        <span class="view-sw-hl" aria-hidden="true"></span>
         <button class="view-sw-btn active" id="fav-sw-cards" onclick="setFavView('cards')">Cards</button>
         <button class="view-sw-btn" id="fav-sw-table" onclick="setFavView('table')">Table</button>
       </div>
@@ -2203,6 +2213,7 @@ function toggleTheme() {
   const cur = localStorage.getItem(THEME_KEY) || 'light';
   const idx = THEME_CYCLE.indexOf(cur);
   applyTheme(THEME_CYCLE[(idx + 1) % THEME_CYCLE.length]);
+  if (typeof window._animateThemeToggleSpring === 'function') window._animateThemeToggleSpring();
 }
 
 // 저장된 테마 복원
@@ -2827,8 +2838,88 @@ function setFavView(mode) {
   favViewMode = mode;
   document.getElementById('fav-sw-cards')?.classList.toggle('active', mode === 'cards');
   document.getElementById('fav-sw-table')?.classList.toggle('active', mode === 'table');
+  if (typeof window._animateFavViewSpring === 'function') window._animateFavViewSpring(mode);
   renderFavs();
 }
+
+(function initTopRightAndViewSwSprings() {
+  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = (x, k, c) => ({ x, v: 0, t: x, k, c: reduce ? 2 * Math.sqrt(k) : c });
+  const step = (s, dt) => {
+    const a = -s.k * (s.x - s.t) - s.c * s.v;
+    s.v += a * dt;
+    s.x += s.v * dt;
+  };
+
+  // 1) 우측 상단 테마 토글 스프링 (Bottom Bar 탄성 이동 + 아이콘 팝)
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  const knob = themeBtn?.querySelector('.theme-toggle-knob');
+  if (knob) {
+    const isLight = () => document.documentElement.classList.contains('light');
+    const KX = S(isLight() ? 24 : 0, 340, 28);
+    const KP = S(1, 520, 14);
+    let kRaf = 0, kLast = 0;
+    knob.style.transform = `translateX(${KX.x.toFixed(2)}px)`;
+    const kTick = now => {
+      const dt = Math.min((now - kLast) / 1000, 1 / 30);
+      kLast = now;
+      for (let k = 0; k < 4; k++) { step(KX, dt / 4); step(KP, dt / 4); }
+      knob.style.transform = `translateX(${KX.x.toFixed(2)}px)`;
+      const svg = knob.querySelector('svg');
+      if (svg) svg.style.transform = `scale(${KP.x.toFixed(4)})`;
+      if (Math.abs(KX.x - KX.t) < 0.05 && Math.abs(KX.v) < 0.05 && Math.abs(KP.x - KP.t) < 0.005 && Math.abs(KP.v) < 0.01) {
+        kRaf = 0;
+        knob.style.transform = `translateX(${KX.t}px)`;
+        if (svg) svg.style.transform = 'scale(1)';
+      } else {
+        kRaf = requestAnimationFrame(kTick);
+      }
+    };
+    window._animateThemeToggleSpring = () => {
+      KX.t = isLight() ? 24 : 0;
+      if (!reduce) { KP.x = 0.72; KP.v = 6; }
+      if (!kRaf) { kLast = performance.now(); kRaf = requestAnimationFrame(kTick); }
+    };
+  }
+
+  // 2) Cards / Table 전환 필 스프링
+  const sw = document.getElementById('fav-view-sw');
+  const hl = sw?.querySelector('.view-sw-hl');
+  if (sw && hl) {
+    const VX = S(0, 340, 28), VW = S(0, 340, 28);
+    let vRaf = 0, vLast = 0;
+    const syncSw = () => {
+      const active = sw.querySelector('.view-sw-btn.active') || sw.querySelector('.view-sw-btn');
+      if (!active) return;
+      VX.x = VX.t = active.offsetLeft;
+      VW.x = VW.t = active.offsetWidth;
+      hl.style.transform = `translateX(${VX.x.toFixed(2)}px)`;
+      hl.style.width = VW.x.toFixed(2) + 'px';
+    };
+    syncSw();
+    requestAnimationFrame(syncSw);
+    const vTick = now => {
+      const dt = Math.min((now - vLast) / 1000, 1 / 30);
+      vLast = now;
+      for (let k = 0; k < 4; k++) { step(VX, dt / 4); step(VW, dt / 4); }
+      hl.style.transform = `translateX(${VX.x.toFixed(2)}px)`;
+      hl.style.width = Math.max(0, VW.x).toFixed(2) + 'px';
+      if (Math.abs(VX.x - VX.t) < 0.05 && Math.abs(VX.v) < 0.05 && Math.abs(VW.x - VW.t) < 0.05 && Math.abs(VW.v) < 0.05) {
+        vRaf = 0;
+        syncSw();
+      } else {
+        vRaf = requestAnimationFrame(vTick);
+      }
+    };
+    window._animateFavViewSpring = mode => {
+      const target = document.getElementById(mode === 'table' ? 'fav-sw-table' : 'fav-sw-cards');
+      if (!target) return;
+      VX.t = target.offsetLeft;
+      VW.t = target.offsetWidth;
+      if (!vRaf) { vLast = performance.now(); vRaf = requestAnimationFrame(vTick); }
+    };
+  }
+})();
 
 // DesignBookmark Spring Engine (Stat-Card + Morph-Tooltip)
 window.Motion = window.Motion || (() => {

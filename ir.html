@@ -461,6 +461,28 @@
   .mc-bd-val { font-variant-numeric: tabular-nums; font-weight: 700; }
   .mc-bd-pct { width: 34px; text-align: right; color: var(--muted); font: 600 11.5px var(--mono); }
 
+  /* ── KokonutUI MarkerText v1.0 Port ── */
+  .mt-root { position: relative; isolation: isolate; }
+  .mt-root mark[data-mark], .mt-root s[data-mark], .mt-root span[data-mark] {
+    background: transparent; color: inherit; text-decoration: none;
+  }
+  .mt-root [data-mark="circle"], .mt-root [data-mark="box"] { white-space: nowrap; }
+  .mt-layer {
+    position: absolute; top: 0; left: 0; width: 1px; height: 1px;
+    overflow: visible; pointer-events: none;
+  }
+  .mt-layer.under { z-index: -1; }
+  .mt-layer.over  { z-index: 10; }
+  .mt-replay-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .mt-replay-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+    font: 600 12px var(--sans); cursor: pointer;
+    transition: color 180ms, background 180ms, opacity 200ms;
+  }
+  .mt-replay-btn:hover { color: var(--text); background: var(--card2); }
+  .mt-replay-btn.hidden { opacity: 0; pointer-events: none; }
+
   /* Auth Modal */
   .ir-auth-backdrop {
     display: none;
@@ -763,16 +785,225 @@ function rerunIr() {
   });
 })();
 
-function mdToHtml(md) {
+function mdToHtml(md, withMarks = false) {
+  let markCount = 0;
   const safe = esc(md || '');
   return safe
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*\*(.+?)\*\*/g, (_, inner) => {
+      if (!withMarks || markCount >= 8) return `<strong>${inner}</strong>`;
+      const idx = markCount++;
+      const types = ['highlight', 'underline', 'highlight', 'box', 'underline', 'circle', 'highlight', 'underline'];
+      const t = types[idx % types.length];
+      if (t === 'highlight') return `<mark data-mark="highlight">${inner}</mark>`;
+      return `<span data-mark="${t}"><strong>${inner}</strong></span>`;
+    })
     .replace(/^- (.+)$/gm, '<li>$1</li>')
     .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
     .replace(/\n{2,}/g, '<br><br>')
     .replace(/\n/g, '<br>');
+}
+
+/* ── KokonutUI MarkerText v1.0 Vanilla JS Engine ── */
+function mountMarkerText(container, htmlContent) {
+  const DEFAULT_COLOR = {
+    highlight: '#facc15',
+    underline: '#f97316',
+    circle: '#2563eb',
+    box: '#16a34a',
+    strike: '#dc2626',
+  };
+  const PEN_SPEED = 0.9, HIGHLIGHT_SPEED = 1.15, MIN_MS = 260, MAX_MS = 820, LINE_GAP = 60, GAP = 140;
+  const PEN_EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
+  const MASK_SPAN = 20000;
+  const r1 = n => Math.round(n * 10) / 10;
+  const polyline = pts => pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${r1(x)} ${r1(y)}`).join('');
+  const lengthOf = pts => {
+    let t = 0;
+    for (let i = 1; i < pts.length; i++) t += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    return t;
+  };
+  const random = seed => {
+    let n = seed;
+    return () => { n += 1; const x = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return x - Math.floor(x); };
+  };
+  const hash = text => {
+    let h = 7;
+    for (const ch of text) h = (h * 31 + (ch.codePointAt(0) || 0)) % 1000003;
+    return h;
+  };
+  const sample = (count, at) => {
+    const pts = [];
+    for (let i = 0; i <= count; i++) pts.push(at(i / count));
+    return pts;
+  };
+  const wobble = (rand, amp) => {
+    const p1 = rand() * Math.PI * 2, p2 = rand() * Math.PI * 2;
+    const f1 = 1 + rand() * 1.5, f2 = 3 + rand() * 3;
+    return t => amp * (0.7 * Math.sin(t * f1 * Math.PI + p1) + 0.3 * Math.sin(t * f2 * Math.PI + p2));
+  };
+  const pressure = (t, base) => {
+    const land = Math.min(1, t / 0.1), lift = Math.min(1, (1 - t) / 0.18);
+    return base * (0.45 + 0.55 * Math.sin((land * Math.PI) / 2)) * (0.55 + 0.45 * lift);
+  };
+  const outline = (points, widths) => {
+    const left = [], right = [], last = points.length - 1;
+    for (let i = 0; i <= last; i++) {
+      const prev = points[Math.max(0, i - 1)], next = points[Math.min(last, i + 1)];
+      const dx = next[0] - prev[0], dy = next[1] - prev[1], len = Math.hypot(dx, dy) || 1;
+      const half = widths[i] / 2, nx = (-dy / len) * half, ny = (dx / len) * half;
+      left.push([points[i][0] + nx, points[i][1] + ny]);
+      right.push([points[i][0] - nx, points[i][1] - ny]);
+    }
+    const endCap = r1(widths[last] / 2), startCap = r1(widths[0] / 2), back = right.reverse();
+    return `${polyline(left)}A${endCap} ${endCap} 0 0 0 ${r1(back[0][0])} ${r1(back[0][1])}${polyline(back).replace('M', 'L')}A${startCap} ${startCap} 0 0 0 ${r1(left[0][0])} ${r1(left[0][1])}Z`;
+  };
+  const penStroke = (points, width, key, color) => {
+    const widths = points.map((_, i) => pressure(i / (points.length - 1), width));
+    return { key, shape: outline(points, widths), pen: polyline(points), penWidth: width * 4, length: lengthOf(points), color, under: false, alpha: 1 };
+  };
+  const circleStroke = (box, rand, width, key, color) => {
+    const cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2;
+    const rx = (box.right - box.left) / 2 + 8, ry = (box.bottom - box.top) / 2 + 4;
+    const tilt = ((rand() - 0.5) * 6 * Math.PI) / 180, start = -Math.PI * (0.62 + rand() * 0.12);
+    const sweep = Math.PI * 2 + 0.45 + rand() * 0.2, drift = 0.05 + rand() * 0.04, wave = wobble(rand, 0.025);
+    const steps = Math.max(48, Math.round((rx + ry) / 3));
+    const pts = sample(steps, t => {
+      const a = start + sweep * t, grow = 1 - drift / 2 + drift * t + wave(t);
+      const x = Math.cos(a) * rx * grow, y = Math.sin(a) * ry * grow;
+      return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)];
+    });
+    return penStroke(pts, width, key, color);
+  };
+  const boxStroke = (box, rand, width, key, color) => {
+    const padX = 5, padY = 3;
+    const corners = [
+      [box.left - padX - rand() * 2, box.top - padY + (rand() - 0.5) * 2],
+      [box.right + padX + rand() * 2, box.top - padY + (rand() - 0.5) * 2],
+      [box.right + padX + (rand() - 0.5) * 2, box.bottom + padY + rand() * 2],
+      [box.left - padX + (rand() - 0.5) * 2, box.bottom + padY + rand() * 2],
+    ];
+    const pts = [];
+    for (let side = 0; side < 4; side++) {
+      const a = corners[side], b = corners[(side + 1) % 4], bow = (rand() - 0.5) * 3;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
+      const steps = Math.max(6, Math.round(len / 8));
+      for (let s = side === 0 ? 0 : 1; s <= steps; s++) {
+        const t = s / steps, lift = Math.sin(t * Math.PI) * bow;
+        pts.push([a[0] + (b[0] - a[0]) * t + nx * lift, a[1] + (b[1] - a[1]) * t + ny * lift]);
+      }
+    }
+    const over = 14 / Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]);
+    pts.push([corners[0][0] + (corners[1][0] - corners[0][0]) * over, corners[0][1] + (corners[1][1] - corners[0][1]) * over + 1.5]);
+    return penStroke(pts, width, key, color);
+  };
+  const strokesFor = (el, type, lines, seed, index) => {
+    const rand = random(seed), color = DEFAULT_COLOR[type] || DEFAULT_COLOR.highlight;
+    const lh = lines[0].bottom - lines[0].top;
+    const width = Math.min(4.2, Math.max(1.6, lh * 0.085));
+    if (type === 'highlight') {
+      return lines.map((line, i) => {
+        const h = line.bottom - line.top, top = wobble(rand, 0.9), bottom = wobble(rand, 0.9);
+        const chisel = h * 0.2, tilt = (rand() - 0.5) * Math.min(3, h * 0.08);
+        const x0 = line.left - 3 - rand() * 2, x1 = line.right + 3 + rand() * 3;
+        const y0 = line.top + h * 0.08, y1 = line.bottom - h * 0.02;
+        const steps = Math.max(6, Math.round((x1 - x0) / 14));
+        const edge = (y, wv, dx) => sample(steps, t => [x0 + dx + (x1 - x0) * t, y + wv(t) + tilt * (t - 0.5)]);
+        const upper = edge(y0, top, chisel * 0.5), lower = edge(y1, bottom, -chisel * 0.5).reverse();
+        const mid = (y0 + y1) / 2, pen = [[x0 - chisel, mid], [x1 + chisel, mid + tilt * 0.5]];
+        return { key: `${index}-${i}`, shape: `${polyline(upper)}${polyline(lower).replace('M', 'L')}Z`, pen: polyline(pen), penWidth: h * 1.8, length: lengthOf(pen), color, under: true, alpha: 0.42 };
+      });
+    }
+    if (type === 'underline' || type === 'strike') {
+      return lines.map((line, i) => {
+        const h = line.bottom - line.top, bow = (rand() - 0.5) * 3, slope = (rand() - 0.5) * (type === 'strike' ? 4 : 2.4);
+        const wave = wobble(rand, 0.5), x0 = line.left - 2 - rand() * 3, x1 = line.right + 2 + rand() * 4;
+        const y = type === 'strike' ? line.top + h * 0.56 : line.bottom + Math.max(1, h * 0.04);
+        const steps = Math.max(8, Math.round((x1 - x0) / 6));
+        const pts = sample(steps, t => [x0 + (x1 - x0) * t, y + Math.sin(t * Math.PI) * bow + slope * (t - 0.5) + wave(t)]);
+        return penStroke(pts, width, `${index}-${i}`, color);
+      });
+    }
+    return lines.map((line, i) => type === 'circle' ? circleStroke(line, rand, width, `${index}-${i}`, color) : boxStroke(line, rand, width, `${index}-${i}`, color));
+  };
+
+  container.innerHTML = `
+    <div class="ir-news-body mt-root">
+      <svg class="mt-layer under" aria-hidden="true"></svg>
+      <div class="mt-content">${htmlContent}</div>
+      <svg class="mt-layer over" aria-hidden="true"></svg>
+    </div>
+    <div class="mt-replay-row">
+      <button type="button" class="mt-replay-btn hidden">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Replay</span>
+      </button>
+    </div>`;
+
+  const root = container.querySelector('.mt-root');
+  const underSvg = container.querySelector('.mt-layer.under');
+  const overSvg = container.querySelector('.mt-layer.over');
+  const replayBtn = container.querySelector('.mt-replay-btn');
+  const maskPrefix = 'mt-' + Math.random().toString(36).slice(2, 8);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let totalMs = 0, drawnTimer = 0;
+
+  function buildStrokes(animate) {
+    const origin = root.getBoundingClientRect();
+    const els = [...root.querySelectorAll('[data-mark]')];
+    const strokes = [];
+    let clock = 0;
+    els.forEach((el, index) => {
+      const type = el.getAttribute('data-mark') || 'highlight';
+      const lines = [...el.getClientRects()].filter(r => r.width > 1).map(r => ({
+        left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top
+      }));
+      if (!lines.length) return;
+      const seed = hash((el.textContent || '') + index);
+      const speed = type === 'highlight' ? HIGHLIGHT_SPEED : PEN_SPEED;
+      const made = strokesFor(el, type, lines, seed, index);
+      made.forEach((s, i) => {
+        const dur = Math.min(MAX_MS, Math.max(MIN_MS, s.length / speed));
+        strokes.push({ ...s, delay: clock, duration: dur });
+        clock += dur + (i < made.length - 1 ? LINE_GAP : 0);
+      });
+      clock += GAP;
+    });
+    totalMs = strokes.reduce((m, s) => Math.max(m, s.delay + s.duration), 0);
+    const renderLayer = (svg, isUnder) => {
+      svg.innerHTML = strokes.filter(s => s.under === isUnder).map(s => {
+        const id = `${maskPrefix}-${s.key}`;
+        return `<g><mask id="${id}" maskUnits="userSpaceOnUse" x="${-MASK_SPAN / 2}" y="${-MASK_SPAN / 2}" width="${MASK_SPAN}" height="${MASK_SPAN}"><path class="mt-mask-path" data-delay="${s.delay}" data-dur="${s.duration}" data-len="${s.length + 1}" d="${s.pen}" fill="none" stroke="white" stroke-width="${s.penWidth}" stroke-linecap="${isUnder ? 'butt' : 'round'}" stroke-linejoin="round" stroke-dasharray="${s.length + 1}" stroke-dashoffset="${reduced || !animate ? 0 : s.length + 1}"/></mask><path d="${s.shape}" fill="${s.color}" fill-opacity="${s.alpha}" mask="url(#${id})"/></g>`;
+      }).join('');
+    };
+    renderLayer(underSvg, true);
+    renderLayer(overSvg, false);
+
+    if (animate && !reduced && strokes.length) {
+      replayBtn.classList.add('hidden');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        root.querySelectorAll('.mt-mask-path').forEach(p => {
+          p.style.transition = `stroke-dashoffset ${p.dataset.dur}ms ${PEN_EASE} ${p.dataset.delay}ms`;
+          p.setAttribute('stroke-dashoffset', '0');
+        });
+      }));
+      clearTimeout(drawnTimer);
+      drawnTimer = setTimeout(() => replayBtn.classList.remove('hidden'), totalMs + 80);
+    } else if (strokes.length) {
+      replayBtn.classList.remove('hidden');
+    }
+  }
+
+  let seen = false;
+  const io = new IntersectionObserver(entries => {
+    if (entries[0]?.isIntersecting && !seen) {
+      seen = true; io.disconnect(); buildStrokes(true);
+    }
+  }, { threshold: 0.2 });
+  io.observe(root);
+  new ResizeObserver(() => { if (seen) buildStrokes(false); }).observe(root);
+  replayBtn.addEventListener('click', () => buildStrokes(true));
 }
 
 /* ── KokonutUI MetricCard v2.0 Vanilla JS Engine ── */
@@ -1345,16 +1576,20 @@ async function runNewsFinderSection(target) {
           }
         }
       }
-      if (!markdown) {
+      if (markdown) {
+        mountMarkerText(document.getElementById('body-newsfinder'), mdToHtml(markdown, true));
+      } else {
         document.getElementById('body-newsfinder').innerHTML = `<div class="ir-loading">뉴스 분석 결과가 비어 있습니다.</div>`;
       }
     } else {
       const json = await res.json();
       markdown = json.insight || json.analysis || json.markdown || json.summary || '';
       if (json.impact) impact = json.impact;
-      document.getElementById('body-newsfinder').innerHTML = markdown
-        ? `<div class="ir-news-body">${mdToHtml(markdown)}</div>`
-        : `<div class="ir-loading">뉴스 분석 결과가 비어 있습니다.</div>`;
+      if (markdown) {
+        mountMarkerText(document.getElementById('body-newsfinder'), mdToHtml(markdown, true));
+      } else {
+        document.getElementById('body-newsfinder').innerHTML = `<div class="ir-loading">뉴스 분석 결과가 비어 있습니다.</div>`;
+      }
     }
     setPill('newsfinder', 'ok', impact);
   } catch (e) {

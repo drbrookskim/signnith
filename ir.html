@@ -414,7 +414,7 @@
 
 <header class="topbar">
   <div class="topbar-left">
-    <a href="landing-sample.html" style="display:inline-flex;align-items:center">
+    <a href="index.html" style="display:inline-flex;align-items:center">
       <img src="assets/signnith-logo-white.png" alt="Signnith" class="logo-img">
     </a>
     <span class="ir-badge-pill">INTEGRATED RESEARCH</span>
@@ -424,7 +424,7 @@
     <button type="submit">IR</button>
   </form>
   <div class="topbar-right">
-    <a href="index.html" class="ir-open-link">Explore</a>
+    <a href="explore.html" class="ir-open-link">Explore</a>
     <button class="theme-toggle-switch" onclick="toggleIrTheme()" title="테마 변경" aria-label="테마 변경">
       <span class="theme-toggle-knob">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
@@ -462,7 +462,7 @@
     <article class="ir-section" id="sec-signnith">
       <div class="ir-sec-head">
         <div class="ir-sec-title"><span>1. Signnith · 7-Layer 퀀트 / IPP / WACC</span></div>
-        <a id="link-signnith" class="ir-open-link" href="index.html">상세 열기 →</a>
+        <a id="link-signnith" class="ir-open-link" href="explore.html">상세 열기 →</a>
       </div>
       <div id="body-signnith" class="ir-loading">7-Layer 퀀트 엔진 계산 중…</div>
     </article>
@@ -524,7 +524,7 @@
     <input id="ir-auth-email" class="ir-auth-input" type="email" placeholder="이메일" autocomplete="email">
     <input id="ir-auth-pw" class="ir-auth-input" type="password" placeholder="비밀번호" autocomplete="current-password">
     <button type="button" class="ir-auth-submit" onclick="loginEmail()">로그인</button>
-    <a href="landing-sample.html" style="display:inline-block;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none">← 첫 페이지로 돌아가기</a>
+    <a href="index.html" style="display:inline-block;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none">← 첫 페이지로 돌아가기</a>
   </div>
 </div>
 
@@ -806,7 +806,7 @@ async function runNewsFinderSection(target) {
 function bindSuiteLinks(target) {
   const theme = getResolvedTheme();
   const s = window.SignnithSuite;
-  document.getElementById('link-signnith').href = `index.html?ticker=${encodeURIComponent(target.ticker)}&theme=${theme}`;
+  document.getElementById('link-signnith').href = `explore.html?ticker=${encodeURIComponent(target.ticker)}&theme=${theme}`;
   if (s && s.buildAppUrl) {
     const ctx = { ticker: target.ticker, name: target.name, period: '6mo', style: 'balanced', theme };
     document.getElementById('link-newsfinder').href = s.buildAppUrl('newsfinder', ctx);

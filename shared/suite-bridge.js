@@ -18,7 +18,7 @@
       id: 'signnith',
       label: 'Signnith',
       baseUrl: 'https://signnith.pages.dev/',
-      path: '',
+      path: 'explore.html',
       tickerParam: 'ticker',
       stripKrSuffix: false,
       prefersName: false,

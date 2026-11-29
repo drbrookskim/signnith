@@ -925,13 +925,14 @@
   .detail-stock-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 14px; }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
-  .score-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .score-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; flex: 1; align-items: stretch; }
   .score-box {
     background: var(--card2);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 12px 8px;
     min-height: 76px;
+    height: 100%;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -5648,12 +5649,12 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
             width:${Math.min(100,Math.max(0,((price-low52w)/(high52w-low52w))*100)).toFixed(1)}%"></div>
         </div>
       </div>`:''}
+      </div>
       <div class="score-strip">
         ${[['기술적',d.techScore],['기본적',d.fundScore],['통합',d.combined],['고급 7L',d.advancedComposite]].map(([t,v])=>{
           const c=v>0.2?'var(--up)':v<-0.2?'var(--down)':'var(--yellow)';
           return `<div class="score-box"><div class="score-box-lbl">${t}</div><div class="score-box-val" style="color:${c}">${v>=0?'+':''}${v.toFixed(2)}</div></div>`;
         }).join('')}
-      </div>
       </div>
     </div>
 

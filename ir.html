@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integrated Research — Signnith</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="shared/suite-bridge.js?v=20261128c"></script>
+<script src="shared/signnith-core.js"></script>
+<script>
+  try {
+    var _qt = new URLSearchParams(location.search).get('theme');
+    var _t = (_qt === 'light' || _qt === 'dark') ? _qt : (localStorage.getItem('signnith_theme') || 'light');
+    if (_t === 'light') document.documentElement.classList.add('light');
+  } catch (e) {
+    document.documentElement.classList.add('light');
+  }
+</script>
+<style>
+  :root {
+    --bg: #363848;
+    --card: #242733;
+    --card2: #404353;
+    --border: rgba(255, 255, 255, 0.10);
+    --border2: rgba(255, 255, 255, 0.20);
+    --text: #ffffff;
+    --text2: #e2e4ec;
+    --muted: #b0b4c3;
+    --muted2: #888d9e;
+    --topbar: rgba(36, 39, 51, 0.88);
+    --green: #5cc994;
+    --red: #ff5c5c;
+    --up: #ff4b6e;
+    --down: #3b82f6;
+    --yellow: #fbbf24;
+    --purple: #a78bfa;
+    --accent: #5cc994;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+    --sans: "Space Grotesk", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.light {
+    --bg: #f3f3f3;
+    --card: #ffffff;
+    --card2: #e1d9db;
+    --border: rgba(30, 69, 81, 0.12);
+    --border2: rgba(30, 69, 81, 0.22);
+    --text: #000000;
+    --text2: #1e4551;
+    --muted: #4a5e65;
+    --muted2: #6d7d83;
+    --topbar: rgba(250, 250, 250, 0.88);
+    --green: #1e4551;
+    --red: #be123c;
+    --up: #be123c;
+    --down: #1d4ed8;
+    --yellow: #e6bc60;
+    --purple: #d1c3f6;
+    --accent: #1e4551;
+    --shadow: 0 8px 24px rgba(30, 69, 81, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+    transition: background .25s, color .25s;
+  }
+  html.light body {
+    background: linear-gradient(135deg, #e1eef3 0%, #f3f3f3 50%, #fafafa 100%) fixed;
+  }
+  .ambient-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(60% 55% at 20% 0%, rgba(92, 201, 148, 0.10), transparent 68%),
+      radial-gradient(50% 45% at 84% 4%, rgba(64, 67, 83, 0.20), transparent 65%);
+  }
+  html.light .ambient-glow { background: none; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 62px;
+    padding: 0 28px;
+    background: var(--topbar);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo-img { height: 24px; width: auto; border-radius: 6px; }
+  html:not(.light) .logo-img { filter: invert(1); opacity: 0.96; }
+  html.light .logo-img { filter: none; opacity: 0.90; }
+  .ir-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #084653;
+    color: #ffffff;
+    font: 700 11px var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 999px;
+    padding: 4px 6px 4px 14px;
+    max-width: 340px;
+    width: 100%;
+  }
+  .topbar-search input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: 500 13px var(--sans);
+    min-width: 0;
+  }
+  .topbar-search button {
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #084653;
+    color: #ffffff;
+    font: 700 12px var(--mono);
+    cursor: pointer;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .theme-toggle-switch {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: var(--card2);
+    cursor: pointer;
+    padding: 0;
+  }
+  .theme-toggle-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+    transition: transform .2s ease;
+  }
+  html.light .theme-toggle-knob { transform: translateX(24px); }
+
+  .ir-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 24px 64px;
+  }
+  .ir-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .ir-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .ir-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ir-ticker-tag {
+    font: 600 0.82rem var(--mono);
+    color: var(--muted);
+    background: var(--card2);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .ir-price-box { text-align: right; }
+  .ir-price { font-size: 1.5rem; font-weight: 800; }
+  .ir-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .ir-status-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ir-svc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #084653;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .ir-svc-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+  }
+  .ir-svc-pill.ok .dot { background: #5cc994; }
+  .ir-svc-pill.err .dot { background: #ff5c5c; }
+
+  .ir-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ir-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ir-section.full { grid-column: 1 / -1; }
+  .ir-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ir-sec-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+  .ir-open-link {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: var(--card2);
+  }
+  .ir-open-link:hover { opacity: 0.85; }
+  .ir-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .ir-kpi {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .ir-kpi-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .ir-kpi-val { font-size: 1.08rem; font-weight: 800; margin-top: 4px; }
+  .ir-news-body {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text2);
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .ir-news-body h2, .ir-news-body h3 {
+    font-size: 0.96rem;
+    color: var(--text);
+    margin: 12px 0 6px;
+  }
+  .ir-news-body ul { padding-left: 18px; margin: 6px 0; }
+  .ir-loading {
+    font-size: 0.84rem;
+    color: var(--muted);
+    padding: 12px 0;
+  }
+  .ir-sig-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font: 700 0.75rem var(--mono);
+  }
+  .ir-sig-buy { background: rgba(190, 18, 60, 0.14); color: var(--up); }
+  .ir-sig-sell { background: rgba(29, 78, 216, 0.14); color: var(--down); }
+  .ir-sig-hold { background: rgba(230, 188, 96, 0.18); color: var(--yellow); }
+
+  /* Auth Modal */
+  .ir-auth-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .ir-auth-backdrop.open { display: flex; }
+  .ir-auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 34px 28px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+  .ir-auth-btn-google {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: var(--card2);
+    color: var(--text);
+    font: 600 13.5px var(--sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .ir-auth-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: var(--card2);
+    color: var(--text);
+    font: 500 13.5px var(--sans);
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .ir-auth-submit {
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: 0;
+    background: #084653;
+    color: #ffffff;
+    font: 700 13.5px var(--sans);
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .ir-auth-err {
+    display: none;
+    font-size: 12px;
+    color: var(--up);
+    background: rgba(190, 18, 60, 0.12);
+    border: 1px solid rgba(190, 18, 60, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  @media (max-width: 860px) {
+    .ir-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 14px; }
+    .topbar-search { max-width: 190px; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a href="landing-sample.html" style="display:inline-flex;align-items:center">
+      <img src="assets/signnith-logo-white.png" alt="Signnith" class="logo-img">
+    </a>
+    <span class="ir-badge-pill">INTEGRATED RESEARCH</span>
+  </div>
+  <form class="topbar-search" onsubmit="event.preventDefault(); rerunIr();">
+    <input id="ir-search-input" type="text" placeholder="종목명 또는 티커...">
+    <button type="submit">IR</button>
+  </form>
+  <div class="topbar-right">
+    <a href="index.html" class="ir-open-link">Explore</a>
+    <button class="theme-toggle-switch" onclick="toggleIrTheme()" title="테마 변경" aria-label="테마 변경">
+      <span class="theme-toggle-knob">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<main class="ir-wrap">
+  <section class="ir-hero">
+    <div class="ir-hero-top">
+      <div>
+        <div class="ir-title">
+          <span id="ir-company-name">종목 분석 준비 중…</span>
+          <span class="ir-ticker-tag" id="ir-ticker-tag">-</span>
+        </div>
+        <div class="ir-sub" id="ir-hero-sub">Signnith · News Finder · EquiSense · ChartDeepDive · BuyTheDip 5개 서비스 병렬 통합 분석</div>
+      </div>
+      <div class="ir-price-box">
+        <div class="ir-price" id="ir-live-price">-</div>
+        <div class="ir-sub" id="ir-live-change">시세 조회 중…</div>
+      </div>
+    </div>
+    <div class="ir-status-strip">
+      <div class="ir-svc-pill" id="pill-signnith"><span class="dot"></span><span>Signnith</span><strong id="st-signnith">분석 중</strong></div>
+      <div class="ir-svc-pill" id="pill-newsfinder"><span class="dot"></span><span>News Finder</span><strong id="st-newsfinder">분석 중</strong></div>
+      <div class="ir-svc-pill" id="pill-equisense"><span class="dot"></span><span>EquiSense</span><strong id="st-equisense">분석 중</strong></div>
+      <div class="ir-svc-pill" id="pill-chartdeepdive"><span class="dot"></span><span>ChartDeepDive</span><strong id="st-chartdeepdive">분석 중</strong></div>
+      <div class="ir-svc-pill" id="pill-buythedip"><span class="dot"></span><span>BuyTheDip</span><strong id="st-buythedip">분석 중</strong></div>
+    </div>
+  </section>
+
+  <section class="ir-grid">
+    <!-- 1. Signnith -->
+    <article class="ir-section" id="sec-signnith">
+      <div class="ir-sec-head">
+        <div class="ir-sec-title"><span>1. Signnith · 7-Layer 퀀트 / IPP / WACC</span></div>
+        <a id="link-signnith" class="ir-open-link" href="index.html">상세 열기 →</a>
+      </div>
+      <div id="body-signnith" class="ir-loading">7-Layer 퀀트 엔진 계산 중…</div>
+    </article>
+
+    <!-- 2. EquiSense -->
+    <article class="ir-section" id="sec-equisense">
+      <div class="ir-sec-head">
+        <div class="ir-sec-title"><span>2. EquiSense · 기업 재무 &amp; 밸류에이션</span></div>
+        <a id="link-equisense" class="ir-open-link" href="/equisense/">상세 열기 →</a>
+      </div>
+      <div id="body-equisense" class="ir-loading">재무·밸류에이션 지표 수집 중…</div>
+    </article>
+
+    <!-- 3. ChartDeepDive -->
+    <article class="ir-section" id="sec-chartdeepdive">
+      <div class="ir-sec-head">
+        <div class="ir-sec-title"><span>3. ChartDeepDive · 차트 패턴 &amp; 추세</span></div>
+        <a id="link-chartdeepdive" class="ir-open-link" href="/chartdeepdive/">상세 열기 →</a>
+      </div>
+      <div id="body-chartdeepdive" class="ir-loading">차트 패턴 스캔 중…</div>
+    </article>
+
+    <!-- 4. BuyTheDip -->
+    <article class="ir-section" id="sec-buythedip">
+      <div class="ir-sec-head">
+        <div class="ir-sec-title"><span>4. BuyTheDip · 눌림목 &amp; 반등 타점</span></div>
+        <a id="link-buythedip" class="ir-open-link" href="/buythedip/">상세 열기 →</a>
+      </div>
+      <div id="body-buythedip" class="ir-loading">눌림목 반등 통계 계산 중…</div>
+    </article>
+
+    <!-- 5. News Finder -->
+    <article class="ir-section full" id="sec-newsfinder">
+      <div class="ir-sec-head">
+        <div class="ir-sec-title"><span>5. News Finder · 실시간 뉴스 AI 영향 진단</span></div>
+        <a id="link-newsfinder" class="ir-open-link" href="/newsfinder/">상세 열기 →</a>
+      </div>
+      <div id="body-newsfinder" class="ir-loading">실시간 뉴스 검색 및 AI 분석 중…</div>
+    </article>
+  </section>
+</main>
+
+<!-- Auth Modal (비로그인 시 표시) -->
+<div class="ir-auth-backdrop" id="ir-auth-modal" role="dialog" aria-modal="true">
+  <div class="ir-auth-card">
+    <img src="assets/signnith-logo-white.png" alt="Signnith" style="height:24px;width:auto;margin-bottom:14px" class="logo-img">
+    <h2 style="font-size:16px;font-weight:700;margin-bottom:6px">Integrated Research 로그인</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:18px;line-height:1.5">5개 서비스 통합 분석 리포트를 열람하려면 로그인이 필요합니다.</p>
+    <div id="ir-auth-err" class="ir-auth-err"></div>
+    <button type="button" class="ir-auth-btn-google" onclick="loginGoogle()">
+      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+        <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.87 2.7-6.62z"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18z"/>
+        <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33z"/>
+        <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z"/>
+      </svg>
+      <span>Google로 계속하기</span>
+    </button>
+    <input id="ir-auth-email" class="ir-auth-input" type="email" placeholder="이메일" autocomplete="email">
+    <input id="ir-auth-pw" class="ir-auth-input" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button type="button" class="ir-auth-submit" onclick="loginEmail()">로그인</button>
+    <a href="landing-sample.html" style="display:inline-block;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none">← 첫 페이지로 돌아가기</a>
+  </div>
+</div>
+
+<script>
+const _SB_URL = 'https://anvgqeyghquwrvsjmivj.supabase.co';
+const _SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFudmdxZXlnaHF1d3J2c2ptaXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4Mjg4MzcsImV4cCI6MjA4NzQwNDgzN30.Lwr3BWTRDyaxN9kEGdj26i-P82Aw_h052e_Ia31WBk0';
+const YAHOO_PROXY = 'https://signnith-yahoo-proxy.drbrooks-kim.workers.dev/proxy?url=';
+const NEWSFINDER_API = 'https://newsfinder.drbrooks-kim.workers.dev';
+const EQUISENSE_PROXY = 'https://equisense-proxy.drbrooks-kim.workers.dev';
+const BUYTHEDIP_API = 'https://buythedip-api.drbrooks-kim.workers.dev';
+
+let _sb = null;
+try { _sb = supabase.createClient(_SB_URL, _SB_KEY); } catch (e) {}
+
+function getResolvedTheme() {
+  return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+}
+function toggleIrTheme() {
+  const next = getResolvedTheme() === 'light' ? 'dark' : 'light';
+  document.documentElement.classList.toggle('light', next === 'light');
+  try { localStorage.setItem('signnith_theme', next); } catch (e) {}
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmtNum(v, isKr) {
+  if (v == null || isNaN(v)) return '-';
+  return isKr ? Math.round(v).toLocaleString('ko-KR') : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function setPill(svc, state, label) {
+  const pill = document.getElementById(`pill-${svc}`);
+  const st = document.getElementById(`st-${svc}`);
+  if (pill) { pill.classList.remove('ok', 'err'); if (state) pill.classList.add(state); }
+  if (st) st.textContent = label;
+}
+
+function normalizeTarget(rawTicker, rawName) {
+  let t = (rawTicker || '').trim().toUpperCase();
+  if (/^\d{6}$/.test(t)) t = `${t}.KS`;
+  const isKr = /\.(KS|KQ)$/i.test(t);
+  return { ticker: t || '005930.KS', name: rawName || t || '삼성전자', isKr, market: isKr ? 'KR' : 'US' };
+}
+
+function rerunIr() {
+  const v = document.getElementById('ir-search-input').value.trim();
+  if (!v) return;
+  const qs = new URLSearchParams({ ticker: v, name: v, theme: getResolvedTheme() });
+  location.href = `ir.html?${qs.toString()}`;
+}
+
+function mdToHtml(md) {
+  const safe = esc(md || '');
+  return safe
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n{2,}/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+async function runSignnithSection(target) {
+  try {
+    const chartUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(target.ticker)}?range=1y&interval=1d`;
+    const res = await fetch(YAHOO_PROXY + encodeURIComponent(chartUrl));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const result = data?.chart?.result?.[0];
+    if (!result) throw new Error('시세 데이터 없음');
+    const meta = result.meta || {};
+    const q = result.indicators?.quote?.[0] || {};
+    const ts = result.timestamp || [];
+    const bars = [];
+    for (let i = 0; i < ts.length; i++) {
+      if (q.close?.[i] == null) continue;
+      bars.push({
+        date: new Date(ts[i] * 1000).toISOString().slice(0, 10),
+        open: q.open?.[i] ?? q.close[i],
+        high: q.high?.[i] ?? q.close[i],
+        low: q.low?.[i] ?? q.close[i],
+        close: q.close[i],
+        volume: q.volume?.[i] ?? 0
+      });
+    }
+    if (bars.length < 20) throw new Error('데이터 부족');
+    const last = bars[bars.length - 1];
+    const prev = meta.chartPreviousClose ?? bars[bars.length - 2]?.close ?? last.close;
+    const chg = last.close - prev;
+    const chgPct = prev ? (chg / prev) * 100 : 0;
+
+    document.getElementById('ir-live-price').textContent = `${fmtNum(last.close, target.isKr)} ${target.isKr ? 'KRW' : 'USD'}`;
+    document.getElementById('ir-live-change').innerHTML = `<span style="color:${chg >= 0 ? 'var(--up)' : 'var(--down)'};font-weight:700">${chg >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(chg), target.isKr)} (${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%)</span>`;
+    if (meta.shortName && target.name === target.ticker) {
+      document.getElementById('ir-company-name').textContent = meta.shortName;
+    }
+
+    const core = window.SignnithCore;
+    let html = '';
+    if (core && typeof core.analyze === 'function') {
+      const a = core.analyze(bars, {}, target.isKr, 'balanced');
+      const act = a.action || 'HOLD';
+      const sigCls = act === 'BUY' ? 'ir-sig-buy' : act === 'SELL' ? 'ir-sig-sell' : 'ir-sig-hold';
+      setPill('signnith', 'ok', `${act} (${a.combined >= 0 ? '+' : ''}${a.combined.toFixed(2)})`);
+      html = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span class="ir-sig-tag ${sigCls}">${act} · 신뢰도 ${(a.confidence * 100).toFixed(1)}%</span>
+          <span style="font-size:0.8rem;color:var(--muted)">목표 ${fmtNum(a.targetPrice, target.isKr)} · 손절 ${fmtNum(a.stopLoss, target.isKr)}</span>
+        </div>
+        <div class="ir-metrics">
+          <div class="ir-kpi"><div class="ir-kpi-lbl">기술적</div><div class="ir-kpi-val">${a.techScore >= 0 ? '+' : ''}${a.techScore.toFixed(2)}</div></div>
+          <div class="ir-kpi"><div class="ir-kpi-lbl">기본적</div><div class="ir-kpi-val">${a.fundScore >= 0 ? '+' : ''}${a.fundScore.toFixed(2)}</div></div>
+          <div class="ir-kpi"><div class="ir-kpi-lbl">통합</div><div class="ir-kpi-val">${a.combined >= 0 ? '+' : ''}${a.combined.toFixed(2)}</div></div>
+          <div class="ir-kpi"><div class="ir-kpi-lbl">R:R 비율</div><div class="ir-kpi-val">${(a.rr || 0).toFixed(1)}:1</div></div>
+        </div>`;
+    } else {
+      setPill('signnith', 'ok', '시세 확인');
+      html = `<div class="ir-metrics"><div class="ir-kpi"><div class="ir-kpi-lbl">현재가</div><div class="ir-kpi-val">${fmtNum(last.close, target.isKr)}</div></div></div>`;
+    }
+    document.getElementById('body-signnith').innerHTML = html;
+  } catch (e) {
+    setPill('signnith', 'err', '오류');
+    document.getElementById('body-signnith').innerHTML = `<div class="ir-loading">Signnith 분석 실패: ${esc(e.message)}</div>`;
+  }
+}
+
+async function runEquisenseSection(target) {
+  try {
+    const url = `${EQUISENSE_PROXY}/yahoo/summary?symbol=${encodeURIComponent(target.ticker)}&market=${target.market}&modules=defaultKeyStatistics,financialData,summaryDetail,assetProfile`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const r = data?.quoteSummary?.result?.[0];
+    if (!r) throw new Error('재무 데이터 없음');
+    const fd = r.financialData || {};
+    const ks = r.defaultKeyStatistics || {};
+    const sd = r.summaryDetail || {};
+    const per = sd.trailingPE?.fmt || ks.forwardPE?.fmt || '-';
+    const pbr = ks.priceToBook?.fmt || '-';
+    const roe = fd.returnOnEquity?.fmt || '-';
+    const opm = fd.operatingMargins?.fmt || '-';
+    const rec = (fd.recommendationKey || '-').toUpperCase();
+    const tgt = fd.targetMeanPrice?.raw != null ? fmtNum(fd.targetMeanPrice.raw, target.isKr) : '-';
+    setPill('equisense', 'ok', rec !== '-' ? rec : '완료');
+    document.getElementById('body-equisense').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;color:var(--muted)">
+        <span>애널리스트 의견: <strong style="color:var(--text)">${esc(rec)}</strong></span>
+        <span>평균 목표가: <strong style="color:var(--text)">${esc(tgt)}</strong></span>
+      </div>
+      <div class="ir-metrics">
+        <div class="ir-kpi"><div class="ir-kpi-lbl">PER</div><div class="ir-kpi-val">${esc(per)}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">PBR</div><div class="ir-kpi-val">${esc(pbr)}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">ROE</div><div class="ir-kpi-val">${esc(roe)}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">영업이익률</div><div class="ir-kpi-val">${esc(opm)}</div></div>
+      </div>`;
+  } catch (e) {
+    setPill('equisense', 'err', '오류');
+    document.getElementById('body-equisense').innerHTML = `<div class="ir-loading">EquiSense 분석 실패: ${esc(e.message)}</div>`;
+  }
+}
+
+async function runChartDeepDiveSection(target) {
+  try {
+    const qs = new URLSearchParams({ symbol: target.ticker, market: target.market, period: '1y' }).toString();
+    let res = await fetch(`/chartdeepdive/api/analysis?${qs}`).catch(() => null);
+    if (!res || !res.ok) res = await fetch(`https://chartdeepdive.vercel.app/api/analysis?${qs}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const sig = data.overallSignal === 1 ? 'BULLISH' : data.overallSignal === -1 ? 'BEARISH' : 'NEUTRAL';
+    const sigCls = data.overallSignal === 1 ? 'ir-sig-buy' : data.overallSignal === -1 ? 'ir-sig-sell' : 'ir-sig-hold';
+    const patterns = Array.isArray(data.patterns) ? data.patterns : [];
+    const top = patterns[0];
+    setPill('chartdeepdive', 'ok', sig);
+    document.getElementById('body-chartdeepdive').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span class="ir-sig-tag ${sigCls}">${sig}</span>
+        <span style="font-size:0.8rem;color:var(--muted)">감지된 패턴 ${patterns.length}건</span>
+      </div>
+      <div class="ir-metrics">
+        <div class="ir-kpi"><div class="ir-kpi-lbl">대표 패턴</div><div class="ir-kpi-val" style="font-size:0.92rem">${esc(top ? top.type : '없음')}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">패턴 신뢰도</div><div class="ir-kpi-val">${top && top.confidence != null ? Math.round(top.confidence * 100) + '%' : '-'}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">방향성</div><div class="ir-kpi-val">${esc(top ? (top.direction || '-') : '-')}</div></div>
+      </div>`;
+  } catch (e) {
+    setPill('chartdeepdive', 'err', '오류');
+    document.getElementById('body-chartdeepdive').innerHTML = `<div class="ir-loading">ChartDeepDive 분석 실패: ${esc(e.message)}</div>`;
+  }
+}
+
+async function runBuyTheDipSection(target) {
+  try {
+    const res = await fetch(`${BUYTHEDIP_API}/api/stock?symbol=${encodeURIComponent(target.ticker)}&days=365`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const rows = Array.isArray(json.data) ? json.data : [];
+    if (rows.length < 30) throw new Error('시세 데이터 부족');
+    const closes = rows.map(r => Number(r.close ?? r.c)).filter(n => !isNaN(n));
+    const cur = closes[closes.length - 1];
+    const peak = Math.max(...closes);
+    const drawdown = peak ? ((cur - peak) / peak) * 100 : 0;
+    const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    const ma60 = closes.slice(-60).reduce((a, b) => a + b, 0) / Math.min(60, closes.length);
+    const disp20 = ma20 ? ((cur - ma20) / ma20) * 100 : 0;
+    let dips = 0, wins = 0;
+    for (let i = 20; i < closes.length - 10; i++) {
+      const localHigh = Math.max(...closes.slice(i - 20, i));
+      if ((closes[i] - localHigh) / localHigh <= -0.05) {
+        dips++;
+        if (closes[i + 10] > closes[i]) wins++;
+      }
+    }
+    const winRate = dips > 0 ? Math.round((wins / dips) * 100) : null;
+    const status = drawdown <= -10 ? 'DIP 구간' : drawdown <= -5 ? '눌림 관망' : '고점 부근';
+    setPill('buythedip', 'ok', status);
+    document.getElementById('body-buythedip').innerHTML = `
+      <div class="ir-metrics">
+        <div class="ir-kpi"><div class="ir-kpi-lbl">1년 고점 대비</div><div class="ir-kpi-val" style="color:${drawdown <= -5 ? 'var(--down)' : 'var(--text)'}">${drawdown.toFixed(1)}%</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">20일선 이격</div><div class="ir-kpi-val">${disp20 >= 0 ? '+' : ''}${disp20.toFixed(1)}%</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">60일선</div><div class="ir-kpi-val">${fmtNum(ma60, target.isKr)}</div></div>
+        <div class="ir-kpi"><div class="ir-kpi-lbl">-5% 눌림 반등률</div><div class="ir-kpi-val">${winRate != null ? winRate + '% (' + dips + '회)' : '-'}</div></div>
+      </div>`;
+  } catch (e) {
+    setPill('buythedip', 'err', '오류');
+    document.getElementById('body-buythedip').innerHTML = `<div class="ir-loading">BuyTheDip 분석 실패: ${esc(e.message)}</div>`;
+  }
+}
+
+async function runNewsFinderSection(target) {
+  try {
+    const queryName = target.name || target.ticker;
+    const res = await fetch(`${NEWSFINDER_API}/api/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ companyName: queryName, lang: 'ko' })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const ct = res.headers.get('content-type') || '';
+    let markdown = '';
+    let impact = '완료';
+    if (ct.includes('text/event-stream') && res.body) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const evt = JSON.parse(payload);
+            if (evt.delta) markdown += evt.delta;
+            if (evt.analysis) markdown = evt.analysis;
+            if (evt.impact) impact = evt.impact;
+          } catch (e) {
+            markdown += payload;
+          }
+          document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${mdToHtml(markdown)}</div>`;
+        }
+      }
+    } else {
+      const json = await res.json();
+      markdown = json.analysis || json.markdown || json.summary || JSON.stringify(json);
+      if (json.impact) impact = json.impact;
+      document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${mdToHtml(markdown)}</div>`;
+    }
+    setPill('newsfinder', 'ok', impact);
+  } catch (e) {
+    setPill('newsfinder', 'err', '오류');
+    document.getElementById('body-newsfinder').innerHTML = `<div class="ir-loading">News Finder 분석 실패: ${esc(e.message)}</div>`;
+  }
+}
+
+function bindSuiteLinks(target) {
+  const theme = getResolvedTheme();
+  const s = window.SignnithSuite;
+  document.getElementById('link-signnith').href = `index.html?ticker=${encodeURIComponent(target.ticker)}&theme=${theme}`;
+  if (s && s.buildAppUrl) {
+    const ctx = { ticker: target.ticker, name: target.name, period: '6mo', style: 'balanced', theme };
+    document.getElementById('link-newsfinder').href = s.buildAppUrl('newsfinder', ctx);
+    document.getElementById('link-equisense').href = s.buildAppUrl('equisense', ctx);
+    document.getElementById('link-chartdeepdive').href = s.buildAppUrl('chartdeepdive', ctx);
+    document.getElementById('link-buythedip').href = s.buildAppUrl('buythedip', ctx);
+  }
+}
+
+async function startIntegratedResearch() {
+  const qs = new URLSearchParams(location.search);
+  const target = normalizeTarget(qs.get('ticker') || sessionStorage.getItem('last_ticker') || '005930.KS', qs.get('name') || sessionStorage.getItem('last_name') || '');
+  document.getElementById('ir-company-name').textContent = target.name;
+  document.getElementById('ir-ticker-tag').textContent = target.ticker;
+  document.getElementById('ir-search-input').value = target.ticker;
+  bindSuiteLinks(target);
+  await Promise.allSettled([
+    runSignnithSection(target),
+    runEquisenseSection(target),
+    runChartDeepDiveSection(target),
+    runBuyTheDipSection(target),
+    runNewsFinderSection(target)
+  ]);
+}
+
+async function loginGoogle() {
+  if (!_sb) return;
+  const { error } = await _sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.href }
+  });
+  if (error) {
+    const el = document.getElementById('ir-auth-err');
+    el.textContent = error.message;
+    el.style.display = 'block';
+  }
+}
+
+async function loginEmail() {
+  if (!_sb) return;
+  const email = document.getElementById('ir-auth-email').value.trim();
+  const password = document.getElementById('ir-auth-pw').value;
+  const el = document.getElementById('ir-auth-err');
+  if (!email || !password) {
+    el.textContent = '이메일과 비밀번호를 입력해주세요.';
+    el.style.display = 'block';
+    return;
+  }
+  const { data, error } = await _sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    el.textContent = error.message;
+    el.style.display = 'block';
+    return;
+  }
+  if (data && data.session) {
+    document.getElementById('ir-auth-modal').classList.remove('open');
+    startIntegratedResearch();
+  }
+}
+
+(async function boot() {
+  try {
+    if (_sb) {
+      const { data } = await _sb.auth.getSession();
+      if (data && data.session && data.session.user) {
+        startIntegratedResearch();
+        return;
+      }
+    }
+  } catch (e) {}
+  document.getElementById('ir-auth-modal').classList.add('open');
+})();
+</script>
+</body>
+</html>

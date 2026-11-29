@@ -929,10 +929,10 @@
   .score-box {
     background: var(--card2);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 8px;
+    border-radius: 14px;
+    padding: 12px 8px;
+    min-height: 76px;
     text-align: center;
-    aspect-ratio: 1 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -5623,7 +5623,8 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
   <!-- Executive Hero (ux-fusion-sample 동일 2단 구조) -->
   <div id="sec-orchestrator-slot">${_buildOrchestratorCardHtml(ticker, d)}</div>
   <div class="hero-grid" id="sec-hero">
-    <div class="card">
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div>
       <div class="card-header" style="flex-direction:row;justify-content:space-between;align-items:center;width:100%">
         <span><span class="dot" style="background:var(--blue)"></span>현재가 · 4대 점수 요약</span>
         <span style="color:var(--text2);font-weight:600">${sector} · ${mktBadge}</span>
@@ -5652,6 +5653,7 @@ function renderDashboard({ ticker, bars, ind, tech, fund, decision: d, price, is
           const c=v>0.2?'var(--up)':v<-0.2?'var(--down)':'var(--yellow)';
           return `<div class="score-box"><div class="score-box-lbl">${t}</div><div class="score-box-val" style="color:${c}">${v>=0?'+':''}${v.toFixed(2)}</div></div>`;
         }).join('')}
+      </div>
       </div>
     </div>
 

@@ -2983,7 +2983,7 @@ function attachMorphTooltipBar(bar, btnSelector = 'button') {
   ];
   const btnScales = btns.map(() => S(1, 520, 16));
 
-  let cur = 0, curIdx = -1, prevCx = 0, shown = false, leaveT = null;
+  let cur = 0, curIdx = -1, prevCx = 0, shown = false, isBelow = false, leaveT = null;
 
   const getLabel = b => b.dataset.morphTip || b.textContent.trim();
   const snap = (s, v) => { s.x = s.t = v; s.v = 0; };
@@ -3008,12 +3008,18 @@ function attachMorphTooltipBar(bar, btnSelector = 'button') {
     const maxTr = (window.innerWidth - 8) - barRect.left;
     if (tr > maxTr) { const d = tr - maxTr; tl -= d; tr -= d; }
     if (tl < minTl) { const d = minTl - tl; tl += d; tr += d; }
-    const tipTop = top - 38, tailTop = top - 12;
+    const topbar = document.querySelector('.topbar');
+    const topbarBottom = topbar ? topbar.getBoundingClientRect().bottom : 0;
+    const safeTop = Math.max(8, topbarBottom + 4);
+    isBelow = (barRect.top + top - 38) < safeTop;
+    const tipTop = isBelow ? (top + h + 8) : (top - 38);
+    const tailTop = isBelow ? (top + h + 4) : (top - 12);
 
     if (!shown) {
       snap(hlL, left); snap(hlR, right); snap(hlT, top); snap(hlH, h);
       snap(tipL, tl); snap(tipR, tr); snap(tipT, tipTop);
       snap(tailX, cx); snap(tailT, tailTop);
+      snap(tipY, isBelow ? -6 : 6);
       hlO.t = 1; tipO.t = 1; tipY.t = 0;
       labs[cur].textContent = label;
       snap(lab[cur].x, 0); snap(lab[cur].o, 1); snap(lab[cur].b, 0);
@@ -3039,7 +3045,7 @@ function attachMorphTooltipBar(bar, btnSelector = 'button') {
     if (leaveT) cancel(leaveT);
     leaveT = after(0.14, () => {
       shown = false; curIdx = -1;
-      hlO.t = 0; tipO.t = 0; tipY.t = 6;
+      hlO.t = 0; tipO.t = 0; tipY.t = isBelow ? -6 : 6;
     });
   }
 

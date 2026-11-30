@@ -212,7 +212,7 @@
       params.set('fb_score', String(p.feedbackScore));
     }
     if (p.feedbackSummary) params.set('fb_summary', String(p.feedbackSummary));
-    return APPS.signnith.baseUrl + '?' + params.toString();
+    return APPS.signnith.baseUrl + 'explore.html?' + params.toString();
   }
 
   function openApp(appId, ctx, target) {

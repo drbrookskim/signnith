@@ -507,20 +507,94 @@
 
 <script>
   const STOCKS = [
-    { name: 'Apple', symbol: 'AAPL', market: 'US', chg: 'US', up: true },
-    { name: 'Tesla', symbol: 'TSLA', market: 'US', chg: 'US', up: true },
-    { name: 'NVIDIA', symbol: 'NVDA', market: 'US', chg: 'US', up: true },
-    { name: 'Microsoft', symbol: 'MSFT', market: 'US', chg: 'US', up: true },
-    { name: 'Alphabet', symbol: 'GOOGL', market: 'US', chg: 'US', up: true },
-    { name: 'Amazon', symbol: 'AMZN', market: 'US', chg: 'US', up: true },
-    { name: '삼성전자', symbol: '005930.KS', market: 'KR', chg: 'KRX', up: true },
-    { name: 'SK하이닉스', symbol: '000660.KS', market: 'KR', chg: 'KRX', up: true },
-    { name: '현대차', symbol: '005380.KS', market: 'KR', chg: 'KRX', up: true },
-    { name: 'NAVER', symbol: '035420.KS', market: 'KR', chg: 'KRX', up: true },
+    { name: 'Apple', symbol: 'AAPL', market: 'US', chg: 'US', up: true, ko: ['애플'] },
+    { name: 'Tesla', symbol: 'TSLA', market: 'US', chg: 'US', up: true, ko: ['테슬라'] },
+    { name: 'NVIDIA', symbol: 'NVDA', market: 'US', chg: 'US', up: true, ko: ['엔비디아'] },
+    { name: 'Microsoft', symbol: 'MSFT', market: 'US', chg: 'US', up: true, ko: ['마이크로소프트', '마소'] },
+    { name: 'Alphabet', symbol: 'GOOGL', market: 'US', chg: 'US', up: true, ko: ['구글', '알파벳'] },
+    { name: 'Amazon', symbol: 'AMZN', market: 'US', chg: 'US', up: true, ko: ['아마존'] },
+    { name: '삼성전자', symbol: '005930.KS', market: 'KR', chg: 'KRX', up: true, ko: ['삼전'] },
+    { name: 'SK하이닉스', symbol: '000660.KS', market: 'KR', chg: 'KRX', up: true, ko: ['하이닉스', '에스케이하이닉스'] },
+    { name: '현대차', symbol: '005380.KS', market: 'KR', chg: 'KRX', up: true, ko: ['현대자동차'] },
+    { name: 'NAVER', symbol: '035420.KS', market: 'KR', chg: 'KRX', up: true, ko: ['네이버'] },
     { name: '카카오', symbol: '035720.KS', market: 'KR', chg: 'KRX', up: false },
-    { name: '한화에어로스페이스', symbol: '012450.KS', market: 'KR', chg: 'KRX', up: true },
-    { name: '두산에너빌리티', symbol: '034020.KS', market: 'KR', chg: 'KRX', up: true },
-    { name: 'HD현대일렉트릭', symbol: '267260.KS', market: 'KR', chg: 'KRX', up: true }
+    { name: '한화에어로스페이스', symbol: '012450.KS', market: 'KR', chg: 'KRX', up: true, ko: ['한화에어로'] },
+    { name: '두산에너빌리티', symbol: '034020.KS', market: 'KR', chg: 'KRX', up: true, ko: ['두산에너'] },
+    { name: 'HD현대일렉트릭', symbol: '267260.KS', market: 'KR', chg: 'KRX', up: true, ko: ['현대일렉트릭'] },
+    { name: 'Meta', symbol: 'META', market: 'US', chg: 'US', up: true, ko: ['메타', '페이스북'] },
+    { name: 'Netflix', symbol: 'NFLX', market: 'US', chg: 'US', up: true, ko: ['넷플릭스'] },
+    { name: 'Broadcom', symbol: 'AVGO', market: 'US', chg: 'US', up: true, ko: ['브로드컴'] },
+    { name: 'AMD', symbol: 'AMD', market: 'US', chg: 'US', up: true, ko: ['에이엠디'] },
+    { name: 'Intel', symbol: 'INTC', market: 'US', chg: 'US', up: false, ko: ['인텔'] },
+    { name: 'Qualcomm', symbol: 'QCOM', market: 'US', chg: 'US', up: true, ko: ['퀄컴'] },
+    { name: 'TSMC', symbol: 'TSM', market: 'US', chg: 'US', up: true, ko: ['대만반도체', '티에스엠씨'] },
+    { name: 'Micron', symbol: 'MU', market: 'US', chg: 'US', up: true, ko: ['마이크론'] },
+    { name: 'ASML', symbol: 'ASML', market: 'US', chg: 'US', up: true, ko: ['에이에스엠엘'] },
+    { name: 'ARM', symbol: 'ARM', market: 'US', chg: 'US', up: true, ko: ['암', '에이알엠'] },
+    { name: 'Palantir', symbol: 'PLTR', market: 'US', chg: 'US', up: true, ko: ['팔란티어'] },
+    { name: 'Oracle', symbol: 'ORCL', market: 'US', chg: 'US', up: true, ko: ['오라클'] },
+    { name: 'Adobe', symbol: 'ADBE', market: 'US', chg: 'US', up: true, ko: ['어도비'] },
+    { name: 'Salesforce', symbol: 'CRM', market: 'US', chg: 'US', up: true, ko: ['세일즈포스'] },
+    { name: 'IBM', symbol: 'IBM', market: 'US', chg: 'US', up: true, ko: ['아이비엠'] },
+    { name: 'Dell', symbol: 'DELL', market: 'US', chg: 'US', up: true, ko: ['델'] },
+    { name: 'Super Micro Computer', symbol: 'SMCI', market: 'US', chg: 'US', up: true, ko: ['슈퍼마이크로', '슈마컴'] },
+    { name: 'Coinbase', symbol: 'COIN', market: 'US', chg: 'US', up: true, ko: ['코인베이스'] },
+    { name: 'Robinhood', symbol: 'HOOD', market: 'US', chg: 'US', up: true, ko: ['로빈후드'] },
+    { name: 'SoFi', symbol: 'SOFI', market: 'US', chg: 'US', up: true, ko: ['소파이'] },
+    { name: 'Uber', symbol: 'UBER', market: 'US', chg: 'US', up: true, ko: ['우버'] },
+    { name: 'Airbnb', symbol: 'ABNB', market: 'US', chg: 'US', up: true, ko: ['에어비앤비'] },
+    { name: 'Shopify', symbol: 'SHOP', market: 'US', chg: 'US', up: true, ko: ['쇼피파이'] },
+    { name: 'Spotify', symbol: 'SPOT', market: 'US', chg: 'US', up: true, ko: ['스포티파이'] },
+    { name: 'Roblox', symbol: 'RBLX', market: 'US', chg: 'US', up: true, ko: ['로블록스'] },
+    { name: 'Snap', symbol: 'SNAP', market: 'US', chg: 'US', up: false, ko: ['스냅'] },
+    { name: 'Pinterest', symbol: 'PINS', market: 'US', chg: 'US', up: true, ko: ['핀터레스트'] },
+    { name: 'Coupang', symbol: 'CPNG', market: 'US', chg: 'US', up: true, ko: ['쿠팡'] },
+    { name: 'Rivian', symbol: 'RIVN', market: 'US', chg: 'US', up: false, ko: ['리비안'] },
+    { name: 'Lucid', symbol: 'LCID', market: 'US', chg: 'US', up: false, ko: ['루시드'] },
+    { name: 'Rocket Lab', symbol: 'RKLB', market: 'US', chg: 'US', up: true, ko: ['로켓랩'] },
+    { name: 'Joby Aviation', symbol: 'JOBY', market: 'US', chg: 'US', up: true, ko: ['조비', '조비에비에이션'] },
+    { name: 'Archer Aviation', symbol: 'ACHR', market: 'US', chg: 'US', up: true, ko: ['아처', '아처에비에이션'] },
+    { name: 'IonQ', symbol: 'IONQ', market: 'US', chg: 'US', up: true, ko: ['아이온큐'] },
+    { name: 'Oklo', symbol: 'OKLO', market: 'US', chg: 'US', up: true, ko: ['오클로'] },
+    { name: 'NuScale Power', symbol: 'SMR', market: 'US', chg: 'US', up: true, ko: ['뉴스케일', '뉴스케일파워'] },
+    { name: 'Tempus AI', symbol: 'TEM', market: 'US', chg: 'US', up: true, ko: ['템퍼스', '템퍼스AI'] },
+    { name: 'Berkshire Hathaway', symbol: 'BRK-B', market: 'US', chg: 'US', up: true, ko: ['버크셔', '버크셔해서웨이'] },
+    { name: 'JPMorgan Chase', symbol: 'JPM', market: 'US', chg: 'US', up: true, ko: ['JP모건', '제이피모건'] },
+    { name: 'Goldman Sachs', symbol: 'GS', market: 'US', chg: 'US', up: true, ko: ['골드만삭스'] },
+    { name: 'Bank of America', symbol: 'BAC', market: 'US', chg: 'US', up: true, ko: ['뱅크오브아메리카'] },
+    { name: 'Visa', symbol: 'V', market: 'US', chg: 'US', up: true, ko: ['비자'] },
+    { name: 'Mastercard', symbol: 'MA', market: 'US', chg: 'US', up: true, ko: ['마스터카드'] },
+    { name: 'Eli Lilly', symbol: 'LLY', market: 'US', chg: 'US', up: true, ko: ['일라이릴리', '릴리'] },
+    { name: 'Novo Nordisk', symbol: 'NVO', market: 'US', chg: 'US', up: true, ko: ['노보노디스크'] },
+    { name: 'UnitedHealth', symbol: 'UNH', market: 'US', chg: 'US', up: true, ko: ['유나이티드헬스'] },
+    { name: 'Johnson & Johnson', symbol: 'JNJ', market: 'US', chg: 'US', up: true, ko: ['존슨앤존슨'] },
+    { name: 'Pfizer', symbol: 'PFE', market: 'US', chg: 'US', up: false, ko: ['화이자'] },
+    { name: 'Exxon Mobil', symbol: 'XOM', market: 'US', chg: 'US', up: true, ko: ['엑슨', '엑슨모빌'] },
+    { name: 'Chevron', symbol: 'CVX', market: 'US', chg: 'US', up: true, ko: ['셰브런'] },
+    { name: 'Walmart', symbol: 'WMT', market: 'US', chg: 'US', up: true, ko: ['월마트'] },
+    { name: 'Costco', symbol: 'COST', market: 'US', chg: 'US', up: true, ko: ['코스트코'] },
+    { name: 'Disney', symbol: 'DIS', market: 'US', chg: 'US', up: true, ko: ['디즈니'] },
+    { name: 'Nike', symbol: 'NKE', market: 'US', chg: 'US', up: false, ko: ['나이키'] },
+    { name: 'Starbucks', symbol: 'SBUX', market: 'US', chg: 'US', up: true, ko: ['스타벅스'] },
+    { name: "McDonald's", symbol: 'MCD', market: 'US', chg: 'US', up: true, ko: ['맥도날드'] },
+    { name: 'Boeing', symbol: 'BA', market: 'US', chg: 'US', up: true, ko: ['보잉'] },
+    { name: 'Lockheed Martin', symbol: 'LMT', market: 'US', chg: 'US', up: true, ko: ['록히드마틴'] },
+    { name: 'Caterpillar', symbol: 'CAT', market: 'US', chg: 'US', up: true, ko: ['캐터필러'] },
+    { name: 'GE Aerospace', symbol: 'GE', market: 'US', chg: 'US', up: true, ko: ['GE에어로스페이스'] },
+    { name: 'General Motors', symbol: 'GM', market: 'US', chg: 'US', up: true, ko: ['제너럴모터스'] },
+    { name: 'Ford', symbol: 'F', market: 'US', chg: 'US', up: true, ko: ['포드'] },
+    { name: 'SpaceX', symbol: 'SPCX', market: 'US', chg: 'US', up: true, ko: ['스페이스엑스', '스페이스X', '스페이스'] },
+    { name: 'Anthropic', symbol: 'ANTH', market: 'US', chg: 'US', up: true, ko: ['앤트로픽'] },
+    { name: 'SPDR S&P 500 ETF', symbol: 'SPY', market: 'US', chg: 'ETF', up: true, ko: ['S&P500', '에스앤피500'] },
+    { name: 'Invesco QQQ', symbol: 'QQQ', market: 'US', chg: 'ETF', up: true, ko: ['나스닥', '큐큐큐'] },
+    { name: 'SPDR Dow Jones ETF', symbol: 'DIA', market: 'US', chg: 'ETF', up: true, ko: ['다우존스'] },
+    { name: 'Schwab US Dividend ETF', symbol: 'SCHD', market: 'US', chg: 'ETF', up: true, ko: ['슈드'] },
+    { name: 'TQQQ', symbol: 'TQQQ', market: 'US', chg: 'ETF', up: true, ko: ['티큐큐큐'] },
+    { name: 'SOXL', symbol: 'SOXL', market: 'US', chg: 'ETF', up: true, ko: ['속슬'] },
+    { name: 'ARK Innovation ETF', symbol: 'ARKK', market: 'US', chg: 'ETF', up: true, ko: ['아크이노베이션', '아크'] },
+    { name: 'SPDR Gold Shares', symbol: 'GLD', market: 'US', chg: 'ETF', up: true, ko: ['금ETF'] },
+    { name: 'iShares Silver Trust', symbol: 'SLV', market: 'US', chg: 'ETF', up: true, ko: ['은ETF'] },
+    { name: 'United States Oil Fund', symbol: 'USO', market: 'US', chg: 'ETF', up: true, ko: ['원유ETF'] }
   ];
 
   let acIdx = -1;
@@ -560,19 +634,47 @@
     renderChips();
   }
 
+  function scoreStockMatch(s, vl) {
+    const nameL = s.name.toLowerCase();
+    const symL = s.symbol.toLowerCase();
+    const kos = (s.ko || []).map(k => k.toLowerCase());
+    if (symL === vl || nameL === vl || kos.includes(vl)) return 3;
+    if (symL.startsWith(vl) || nameL.startsWith(vl) || kos.some(k => k.startsWith(vl))) return 2;
+    if (nameL.includes(vl) || symL.includes(vl) || kos.some(k => k.includes(vl))) return 1;
+    return 0;
+  }
+
+  function findExactStock(v) {
+    const vl = v.trim().toLowerCase();
+    if (!vl) return null;
+    return STOCKS.find(s =>
+      s.name.toLowerCase() === vl ||
+      s.symbol.toLowerCase() === vl ||
+      (s.ko && s.ko.some(k => k.toLowerCase() === vl))
+    ) || null;
+  }
+
   function renderAC() {
     const v = document.getElementById('q').value.trim().toLowerCase();
     const box = document.getElementById('acBox');
     acIdx = -1;
     if (!v) { box.classList.remove('open'); return; }
-    const hits = STOCKS.filter(s => s.name.toLowerCase().includes(v) || s.symbol.toLowerCase().includes(v)).slice(0, 7);
+    const hits = STOCKS
+      .map(s => ({ s, score: scoreStockMatch(s, v) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 7)
+      .map(x => x.s);
     if (!hits.length) { box.classList.remove('open'); return; }
-    box.innerHTML = hits.map((h, i) => `
+    box.innerHTML = hits.map(h => {
+      const koSub = h.ko && h.ko[0] && h.market === 'US' ? ` <span style="color:var(--text-faint);font-weight:500">(${h.ko[0]})</span>` : '';
+      return `
       <div class="ac-row" data-sym="${h.symbol}" data-name="${h.name}" onclick="openInSignnith('${h.symbol}', '${h.name.replace(/'/g, "\\'")}')">
-        <strong>${h.name}</strong>
+        <strong>${h.name}${koSub}</strong>
         <small>${h.symbol} · ${h.market}</small>
       </div>
-    `).join('');
+    `;
+    }).join('');
     box.classList.add('open');
   }
 
@@ -590,16 +692,9 @@
   }
 
   function goAnalyze() {
-    const rows = [...document.querySelectorAll('#acBox .ac-row')];
-    if (acIdx >= 0 && rows[acIdx]) {
-      openInSignnith(rows[acIdx].dataset.sym, rows[acIdx].dataset.name);
-      return;
-    }
-    const v = document.getElementById('q').value.trim();
-    if (!v) return;
-    const exact = STOCKS.find(s => s.name.toLowerCase() === v.toLowerCase() || s.symbol.toLowerCase() === v.toLowerCase());
-    if (exact) openInSignnith(exact.symbol, exact.name);
-    else openInSignnith(v);
+    const target = resolveSearchTarget();
+    if (!target) return;
+    openInSignnith(target.sym, target.name);
   }
 
   // ── Integrated Research (IR) & Auth Guard ──
@@ -616,8 +711,11 @@
     }
     const v = document.getElementById('q').value.trim();
     if (!v) return null;
-    const exact = STOCKS.find(s => s.name.toLowerCase() === v.toLowerCase() || s.symbol.toLowerCase() === v.toLowerCase());
+    const exact = findExactStock(v);
     if (exact) return { sym: exact.symbol, name: exact.name };
+    if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v) && rows[0]) {
+      return { sym: rows[0].dataset.sym, name: rows[0].dataset.name };
+    }
     return { sym: v, name: v };
   }
 

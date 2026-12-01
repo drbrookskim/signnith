@@ -4887,23 +4887,26 @@ async function resolveTicker(input) {
 
   const q = input.trim();
 
-  // 1) 내장 사전 (한국어·영어 종목명 → 티커)
+  // 1) 내장 사전 정확 일치 (한국어·영어 종목명 → 티커)
   const dictHit = krDictSearch(q);
   if (dictHit.length) return dictHit[0].symbol;
-  const enHit = typeof enDictSearch === 'function' ? enDictSearch(q) : [];
-  if (enHit.length) return enHit[0].symbol;
+  const ql = q.toLowerCase();
+  if (typeof EN_DICT === 'object' && EN_DICT[ql]) return EN_DICT[ql];
 
   // 1.5) 최근 검색/분석 기록에서 즉시 매칭
   if (typeof loadHistory === 'function') {
-    const ql = q.toLowerCase();
     const histHit = loadHistory().find(h =>
       h.ticker?.toLowerCase() === ql || h.name?.toLowerCase() === ql
     );
     if (histHit) return histHit.ticker;
   }
 
-  // 2) 티커 형식이면 바로 반환
+  // 2) 티커 형식이면 바로 반환 (예: ANT, PLTR, AAPL)
   if (looksLikeTicker(q)) return q.toUpperCase();
+
+  // 2.5) 내장 영문 사전 부분 일치 fallback
+  const enHit = typeof enDictSearch === 'function' ? enDictSearch(q) : [];
+  if (enHit.length) return enHit[0].symbol;
 
   // 3) Yahoo Finance 검색
   const results = await searchTickers(q);
@@ -8660,11 +8663,44 @@ const EN_DICT = {
 
 function enDictSearch(q) {
   const key = q.trim().toLowerCase();
-  if (EN_DICT[key]) return [{ symbol: EN_DICT[key], longname: q, exchDisp: 'NYSE/NASDAQ' }];
-  const matches = Object.entries(EN_DICT)
-    .filter(([name]) => name.includes(key) || key.includes(name))
-    .map(([name, sym]) => ({ symbol: sym, longname: name, exchDisp: 'NYSE/NASDAQ' }));
-  return matches;
+  if (!key) return [];
+
+  const scored = [];
+  if (typeof EN_TICKER_NAME === 'object') {
+    for (const [sym, label] of Object.entries(EN_TICKER_NAME)) {
+      const s = sym.toLowerCase();
+      const l = label.toLowerCase();
+      let score = -1;
+      if (s === key || l === key) score = 0;
+      else if (s.startsWith(key) || l.startsWith(key)) score = 1;
+      else if (key.length >= 2 && l.includes(key)) score = 2;
+      if (score >= 0) scored.push({ score, symbol: sym, longname: label });
+    }
+  }
+
+  for (const [name, sym] of Object.entries(EN_DICT)) {
+    const n = name.toLowerCase();
+    const s = sym.toLowerCase();
+    let score = -1;
+    if (n === key || s === key) score = 0;
+    else if (n.startsWith(key) || s.startsWith(key)) score = 1;
+    else if (n.includes(key)) score = 2;
+    if (score >= 0) {
+      const displayName = (typeof EN_TICKER_NAME === 'object' && EN_TICKER_NAME[sym]) || name;
+      scored.push({ score, symbol: sym, longname: displayName });
+    }
+  }
+
+  scored.sort((a, b) => a.score - b.score || a.symbol.length - b.symbol.length);
+
+  const seen = new Set();
+  const results = [];
+  for (const item of scored) {
+    if (seen.has(item.symbol)) continue;
+    seen.add(item.symbol);
+    results.push({ symbol: item.symbol, longname: item.longname, exchDisp: 'NYSE/NASDAQ' });
+  }
+  return results;
 }
 
 // CORS 프록시 목록 (순차 시도)

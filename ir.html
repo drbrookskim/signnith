@@ -340,9 +340,6 @@
     font-size: 0.88rem;
     line-height: 1.7;
     color: var(--text2);
-    max-height: 420px;
-    overflow-y: auto;
-    padding-right: 4px;
   }
   .ir-news-body h2, .ir-news-body h3 {
     font-size: 0.96rem;
@@ -350,6 +347,73 @@
     margin: 12px 0 6px;
   }
   .ir-news-body ul { padding-left: 18px; margin: 6px 0; }
+  .ir-news-lead {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text2);
+  }
+  .ir-news-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  .ir-news-tile {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .ir-news-tile.span-all { grid-column: 1 / -1; }
+  .ir-news-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ir-news-tile-idx {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background: rgba(8, 70, 83, 0.14);
+    color: var(--accent);
+    font: 700 0.72rem var(--mono);
+    flex-shrink: 0;
+  }
+  .ir-news-tile-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .ir-news-tile-body {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text2);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .ir-news-tile-body h2, .ir-news-tile-body h3 {
+    font-size: 0.88rem;
+    color: var(--text);
+    margin: 8px 0 4px;
+  }
+  .ir-news-tile-body ul { padding-left: 16px; margin: 4px 0; }
+  .ir-news-tile-body li + li { margin-top: 4px; }
   .ir-loading {
     font-size: 0.84rem;
     color: var(--muted);
@@ -557,8 +621,13 @@
     text-align: left;
   }
 
+  @media (max-width: 1060px) {
+    .ir-news-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 860px) {
     .ir-grid { grid-template-columns: 1fr; }
+    .ir-news-tiles { grid-template-columns: 1fr; }
     .topbar { padding: 0 14px; }
     .cmd-pill.open { width: 190px; }
   }
@@ -785,7 +854,7 @@ function rerunIr() {
   });
 })();
 
-function mdToHtml(md, withMarks = false) {
+function mdToHtml(md, withMarks = false, maxMarks = 8) {
   let markCount = 0;
   const safe = esc(md || '');
   let html = safe
@@ -793,7 +862,7 @@ function mdToHtml(md, withMarks = false) {
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^(\d+\.\s+[^\n]+)$/gm, '<h3>$1</h3>')
     .replace(/\*\*(.+?)\*\*/g, (_, inner) => {
-      if (!withMarks || markCount >= 8 || /^\d+\./.test(inner.trim())) return `<strong>${inner}</strong>`;
+      if (!withMarks || markCount >= maxMarks || /^\d+\./.test(inner.trim())) return `<strong>${inner}</strong>`;
       const idx = markCount++;
       const types = ['highlight', 'underline', 'box', 'circle'];
       const t = types[idx % types.length];
@@ -806,22 +875,22 @@ function mdToHtml(md, withMarks = false) {
     .replace(/\n{2,}/g, '<br><br>')
     .replace(/\n/g, '<br>');
 
-  if (withMarks && markCount < 8) {
+  if (withMarks && markCount < maxMarks) {
     const hlPhraseRe = /(미래 성장 동력|긍정적인? (?:신호|영향|전망)|부정적인? (?:영향|요소|전망)|기술적인? 문제|AI\s*공장 전환|실적 개선|수익성 개선|주가 (?:상승|하락)|목표가 (?:상향|하향)|변동성 확대|저평가 구간)/g;
     html = html.replace(hlPhraseRe, (m, phrase) => {
-      if (markCount >= 8) return m;
+      if (markCount >= maxMarks) return m;
       markCount++;
       return `<mark data-mark="highlight">${phrase}</mark>`;
     });
     const quoteRe = /&#39;([^&#<]{2,24})&#39;|'([^'<]{2,24})'/g;
     html = html.replace(quoteRe, (m, a, b) => {
-      if (markCount >= 8) return m;
+      if (markCount >= maxMarks) return m;
       markCount++;
       return `<mark data-mark="highlight">'${a || b}'</mark>`;
     });
     const verdictRe = /(^|<br>|\s)(긍정적(?:인)?|부정적(?:인)?|우려됨|중립적(?:인)?|호재|악재|리스크)(?=\s|<br>|[.,]|$)/g;
     html = html.replace(verdictRe, (m, pre, word) => {
-      if (markCount >= 8) return m;
+      if (markCount >= maxMarks) return m;
       const t = ['highlight', 'box', 'circle'][markCount++ % 3];
       return t === 'highlight'
         ? `${pre}<mark data-mark="highlight">${word}</mark>`
@@ -829,12 +898,81 @@ function mdToHtml(md, withMarks = false) {
     });
     const metricRe = /(\d+(?:\.\d+)?(?:%|만원|억원|조원|달러|원|년))/g;
     html = html.replace(metricRe, (m, num) => {
-      if (markCount >= 8) return m;
+      if (markCount >= maxMarks) return m;
       markCount++;
       return `<span data-mark="underline">${num}</span>`;
     });
   }
   return html;
+}
+
+function newsMarkdownToTilesHtml(md, withMarks = false) {
+  const raw = String(md || '').trim();
+  if (!raw) return '';
+
+  const lines = raw.split(/\r?\n/);
+  const hasH2 = lines.some(l => /^##\s+/.test(l));
+  const hasH3 = lines.some(l => /^###\s+/.test(l));
+  const headingRe = hasH2
+    ? /^##\s+(.+)$/
+    : hasH3
+      ? /^###\s+(.+)$/
+      : /^(?:#{1,3}\s+|\*\*\d+\.\s+|\d+\.\s+)(.+?)(?:\*\*)?$/;
+
+  const sections = [];
+  let preamble = [];
+  let cur = null;
+
+  for (const line of lines) {
+    const m = line.match(headingRe);
+    if (m) {
+      if (cur) sections.push({ title: cur.title, body: cur.lines.join('\n').trim() });
+      cur = {
+        title: m[1].replace(/^\d+\.\s*/, '').replace(/\*\*/g, '').trim(),
+        lines: []
+      };
+    } else if (cur) {
+      cur.lines.push(line);
+    } else {
+      preamble.push(line);
+    }
+  }
+  if (cur) sections.push({ title: cur.title, body: cur.lines.join('\n').trim() });
+
+  const leadText = preamble.join('\n').trim();
+  if (sections.length === 2 && leadText) {
+    sections.unshift({ title: '핵심 요약', body: leadText });
+  } else if (sections.length === 0) {
+    const blocks = raw.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+    if (blocks.length >= 2) {
+      const chunkSize = Math.ceil(blocks.length / 3);
+      for (let i = 0; i < blocks.length; i += chunkSize) {
+        const chunk = blocks.slice(i, i + chunkSize).join('\n\n');
+        sections.push({ title: `진단 포인트 ${sections.length + 1}`, body: chunk });
+      }
+    } else {
+      sections.push({ title: '실시간 뉴스 AI 영향 진단', body: raw, spanAll: true });
+    }
+  }
+
+  const perTileMarks = Math.max(2, Math.floor(9 / Math.max(1, sections.length)));
+  const leadHtml = (leadText && sections.length >= 3)
+    ? `<div class="ir-news-lead">${mdToHtml(leadText, withMarks, 2)}</div>`
+    : '';
+
+  const tilesHtml = sections.map((sec, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const bodyHtml = sec.body ? mdToHtml(sec.body, withMarks, perTileMarks) : '<span style="color:var(--muted)">분석 내용 정리 중…</span>';
+    return `<article class="ir-news-tile${sec.spanAll ? ' span-all' : ''}">
+      <div class="ir-news-tile-head">
+        <span class="ir-news-tile-idx">${num}</span>
+        <h3 class="ir-news-tile-title">${esc(sec.title)}</h3>
+      </div>
+      <div class="ir-news-tile-body">${bodyHtml}</div>
+    </article>`;
+  }).join('');
+
+  return `${leadHtml}<div class="ir-news-tiles">${tilesHtml}</div>`;
 }
 
 /* ── KokonutUI MarkerText v1.0 Vanilla JS Engine ── */
@@ -1604,12 +1742,12 @@ async function runNewsFinderSection(target) {
             if (evt.impact) impact = evt.impact;
           } catch (e) {}
           if (markdown) {
-            document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${mdToHtml(markdown, false)}</div>`;
+            document.getElementById('body-newsfinder').innerHTML = `<div class="ir-news-body">${newsMarkdownToTilesHtml(markdown, false)}</div>`;
           }
         }
       }
       if (markdown) {
-        mountMarkerText(document.getElementById('body-newsfinder'), mdToHtml(markdown, true));
+        mountMarkerText(document.getElementById('body-newsfinder'), newsMarkdownToTilesHtml(markdown, true));
       } else {
         document.getElementById('body-newsfinder').innerHTML = `<div class="ir-loading">뉴스 분석 결과가 비어 있습니다.</div>`;
       }
@@ -1618,7 +1756,7 @@ async function runNewsFinderSection(target) {
       markdown = json.insight || json.analysis || json.markdown || json.summary || '';
       if (json.impact) impact = json.impact;
       if (markdown) {
-        mountMarkerText(document.getElementById('body-newsfinder'), mdToHtml(markdown, true));
+        mountMarkerText(document.getElementById('body-newsfinder'), newsMarkdownToTilesHtml(markdown, true));
       } else {
         document.getElementById('body-newsfinder').innerHTML = `<div class="ir-loading">뉴스 분석 결과가 비어 있습니다.</div>`;
       }
